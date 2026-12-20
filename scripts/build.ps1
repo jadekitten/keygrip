@@ -8,7 +8,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$version = '1.1.0'
+$version = '1.2.0'
 $runtimeVersion = '8.0.19'
 $project = Join-Path $root 'src\KeyGrip.App\KeyGrip.App.csproj'
 $testProject = Join-Path $root 'tests\KeyGrip.Tests\KeyGrip.Tests.csproj'

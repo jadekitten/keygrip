@@ -10,7 +10,7 @@
 2. [Requirements and installation](#2-requirements-and-installation)
 3. [Quick start](#3-quick-start)
 4. [The window at a glance](#4-the-window-at-a-glance)
-5. [Starting and pausing with F8](#5-starting-and-pausing-with-f8)
+5. [Starting, pausing, and choosing the pause key](#5-starting-pausing-and-choosing-the-pause-key)
 6. [Keyboard bindings](#6-keyboard-bindings)
 7. [Profiles and automatic saving](#7-profiles-and-automatic-saving)
 8. [Stick response and analog feel](#8-stick-response-and-analog-feel)
@@ -81,12 +81,12 @@ Extract the release zip and run `KeyGrip.exe`. There is no installer for KeyGrip
 
 1. Install ViGEmBus as described above.
 2. Launch KeyGrip. It starts **Paused** so it does not capture keys before you are ready.
-3. Press **F8** or click **Start mapping**. Wait for the status pill to say **Mapping live** and the footer to say **Virtual pad connected**.
+3. Press your **pause key** (**F8** by default) or click **Start mapping**. Wait for the status pill to say **Mapping live** and the footer to say **Virtual pad connected**.
 4. Click into your game. In the game's controller settings, choose the Xbox controller. Try these defaults:
    - `Space` → A
    - `W`, `A`, `S`, `D` → left stick
    - `Enter` → Start
-5. Press **F8** whenever you want to stop. Held controls are cleared, the virtual pad disconnects, and every key passes through again.
+5. Press your pause key whenever you want to stop. Held controls are cleared, the virtual pad disconnects, and every key passes through again.
 
 If nothing moves, check that the pill says **Mapping live**, the game window has focus, and the game accepts an Xbox 360 controller. If the game runs as administrator, run KeyGrip as administrator too. More checks are in [Troubleshooting](#14-troubleshooting).
 
@@ -99,19 +99,19 @@ KeyGrip has one main window with four areas:
 | Area | What it contains |
 |---|---|
 | **Top bar** | KeyGrip branding, status pill (**Paused**, **Starting controller…**, **Mapping live**, **Binding a key**), **Help**, and **Start/Pause mapping**. |
-| **Left rail** | **Profiles** (list plus New, Duplicate, Reset, Delete), **Stick response** slider, the **F8** safety card, and the driver status footer. |
+| **Left rail** | **Profiles** (list plus New, Duplicate, Reset, Delete), **Stick response** slider, the **PAUSE KEY** card (current key plus **Change**), and the driver status footer. |
 | **Centre** | **Live preview** of the virtual controller and a caption explaining the current input state. The small **?** opens the Live preview help topic. |
 | **Right panel** | **Button bindings** with Buttons / D-pad / Sticks tabs, capture banner, binding rows, and a reminder about key swapping. |
 
-Small circular **?** buttons open the relevant Help Center topic. Clicking the F8 card opens **Virtual pad & the F8 safety key**; clicking the driver footer opens **Setting up ViGEmBus**. Hovering any keycap, row, button, tab, slider, status pill, or card shows a context-sensitive tooltip.
+Small circular **?** buttons open the relevant Help Center topic. Clicking the pause-key card opens **Virtual pad & your pause key**; clicking the driver footer opens **Setting up ViGEmBus**. Hovering any keycap, row, button, tab, slider, status pill, or card shows a context-sensitive tooltip.
 
-## 5. Starting and pausing with F8
+## 5. Starting, pausing, and choosing the pause key
 
-**F8 is the universal start/pause key.** It is handled globally, so it works from any app even when KeyGrip is minimized to the tray. It is reserved and cannot be assigned to a controller control.
+Your **pause key** is the global start/pause key. It is handled globally, so it works from any app even when KeyGrip is minimized to the tray. **F8 is the default**, and you can change it at any time.
 
 ### Turning mapping on
 
-Press **F8** or click **Start mapping**. KeyGrip:
+Press your pause key or click **Start mapping**. KeyGrip:
 
 1. claims the next free XInput slot;
 2. connects a virtual Xbox 360 Controller for Windows;
@@ -122,14 +122,25 @@ The pill moves through **Starting controller…** and then **Mapping live**.
 
 ### Turning mapping off
 
-Press **F8** or click **Pause mapping**. KeyGrip:
+Press your pause key or click **Pause mapping**. KeyGrip:
 
 1. releases every held controller control;
 2. sends a neutral frame;
 3. disconnects the virtual pad;
 4. lets every key, including mapped keys, pass straight through.
 
-F8 key-up events are swallowed too, so releasing F8 cannot activate a menu in the app underneath. Pressing F8 while capturing a key cancels capture without changing mapping state.
+The pause key's key-up event is swallowed too, so releasing it cannot activate a menu in the app underneath. While a key is being captured, all keys go to the capture prompt: capture never starts or stops mapping, and **Esc** or **Cancel** leaves it without changing anything.
+
+### Choosing a different pause key
+
+The pause key is global across all profiles. One key cannot be both the pause key and a controller binding.
+
+1. In the left rail, click **Change** beside **PAUSE KEY** or click the current keycap itself. Held controls are released and the warm capture banner says **Press a new pause key**.
+2. Press the key you want. It is assigned and saved immediately, and it now starts and pauses mapping from any app.
+3. If that key is used by a controller binding in **any** profile, KeyGrip refuses it and keeps waiting so you can try another key. Rebind the conflicting control first if you want it for pause.
+4. Press **Esc** or **Cancel** to keep the current pause key. Pressing the current pause key again also ends capture with the same key.
+
+The **old pause key becomes free for controller bindings**. For example, set the pause key to `P`, and `F8` can then be assigned to a controller button. **Esc** is reserved for cancel/close and cannot be chosen. Function keys, `Pause/Break`, or another rarely used key are safer than letters or `Space`, which are easy to hit while mapping is live.
 
 ### Status pill meanings
 
@@ -138,7 +149,7 @@ F8 key-up events are swallowed too, so releasing F8 cannot activate a menu in th
 | **Paused** | No virtual pad; every key passes through. |
 | **Starting controller…** | Mapping is on, the pad is connecting. |
 | **Mapping live** | The virtual pad is connected and mapped keys are captured. |
-| **Binding a key** | Key capture is waiting for a key; held input is cleared and mapping is paused temporarily. |
+| **Binding a key** / **Choosing pause key** | Key capture is waiting for a key; held input is cleared and mapping is paused temporarily. |
 
 ## 6. Keyboard bindings
 
@@ -172,7 +183,7 @@ Tabs only filter which controls are listed. All 24 bindings are active whenever 
 1. Open the tab containing the control.
 2. Click its keycap. KeyGrip clears held inputs and shows the warm capture banner `Press a key for …`.
 3. Press the new key. It is assigned immediately, the profile is saved, and mapping resumes if it was live.
-4. To leave without changing anything, press **Esc**, press **F8**, click **Cancel** on the banner, or click the same keycap again.
+4. To leave without changing anything, press **Esc**, click **Cancel** on the banner, or click the same keycap again.
 
 Each row has a small **state light**. It is grey when the control is idle and turns the control's colour while held. The keycap is the button; the state light is only a readout.
 
@@ -187,7 +198,8 @@ Example: A uses `Space` and B uses `Z`. If you rebind B and press `Space`, B now
 - Bindings use the **physical scan code** plus the extended-key flag, not the character the current layout produces. The same physical key therefore keeps working across QWERTY, AZERTY, and other layouts.
 - The keycap name is the name Windows gave that key when you captured it.
 - A few keys without a scan code fall back to a virtual-key code.
-- **F8** is reserved and rejected during capture. **Esc** cancels capture and cannot be assigned from the interface.
+- **Esc** cancels capture and cannot be assigned from the interface. The current **pause key** is also rejected for controller controls; choose another pause key first if you want to bind it to a control.
+- If you press the current pause key while rebinding a control, KeyGrip rejects it and keeps capture open. To give `F8` to a control, first change the pause key to something else (see [section 5](#5-starting-pausing-and-choosing-the-pause-key)).
 
 ### Controls in detail
 
@@ -208,7 +220,7 @@ A profile is a named set of 24 bindings. One profile is selected at a time and h
 |---|---|
 | **+ New** | Creates a new profile from the currently selected profile's bindings and selects it. Automatic names: Profile, Profile 2, and so on. |
 | **Duplicate** | Makes an independent copy named `Copy of <current name>`. Editing the copy never edits the original. |
-| **Reset** | After confirmation, replaces the selected profile's 24 bindings with KeyGrip's defaults. |
+| **Reset** | After confirmation, replaces the selected profile's 24 bindings with KeyGrip's defaults. If that would reuse the current pause key, the pause key returns to F8. |
 | **Delete** | After confirmation, removes the selected profile and selects a neighbor. The last profile cannot be deleted. |
 
 ### Where and when data is saved
@@ -219,13 +231,14 @@ Everything is stored locally in:
 %APPDATA%\KeyGrip\profiles.json
 ```
 
-Paste that path into File Explorer's address bar to open the folder. The format is readable JSON (format version 1). KeyGrip writes `profiles.json.tmp` and atomically moves it into place, preventing a crash from leaving half-written data.
+Paste that path into File Explorer's address bar to open the folder. The format is readable JSON (format version 2). KeyGrip writes `profiles.json.tmp` and atomically moves it into place, preventing a crash from leaving half-written data. Profile files from KeyGrip 1.1.0 and earlier (format version 1) are migrated automatically.
 
 Saved immediately on change:
 
 - profile names and bindings;
 - the selected profile;
-- the **Stick response** setting.
+- the **Stick response** setting;
+- the global **pause key**.
 
 Deliberately **not** saved:
 
@@ -233,6 +246,8 @@ Deliberately **not** saved:
 - window visibility or tray state.
 
 Profiles are global to KeyGrip; there is no automatic per-game switching. Select the profile before you play. Up to **40 profiles** can be stored.
+
+The pause key and Stick response are global settings rather than per-profile values. They are stored in the same JSON file. If a hand-edited file gives the pause key to a controller binding, KeyGrip safely restores the default pause key, **F8**, and frees F8 in the bindings. If **Reset** would reintroduce a default key that you had chosen as the pause key, the pause key returns to F8 so the reset profile stays valid.
 
 ### Corrupt or incompatible files
 
@@ -281,16 +296,16 @@ The coloured dots in binding rows are readouts too: grey is idle, and a colour m
 
 ## 10. In-app Help Center and tooltips
 
-KeyGrip 1.1.0 adds a complete offline Help Center.
+KeyGrip includes a complete offline Help Center.
 
 ![KeyGrip Help Center overview](help-screenshot.png)
 
 ### Opening Help
 
 - Click **Help** in the top bar.
-- Press **F1** while the main KeyGrip window has focus and F1 is not currently assigned in the active profile. (If F1 is mapped while mapping is live, the game gets F1; pause with F8 or click Help.)
+- Press **F1** while the main KeyGrip window has focus, F1 is not currently assigned in the active profile, and F1 is not chosen as the pause key. (If F1 is mapped or is the pause key, it is handled first; press your pause key or click Help.)
 - Click a contextual **?** beside **Profiles**, **Stick response**, **Live preview**, or **Button bindings**.
-- Click the **F8 safety card**, the **driver footer**, or the **?** in the error banner.
+- Click the **pause-key card**, the **driver footer**, or the **?** in the error banner.
 
 Opening Help clears held controls and temporarily lets every key through so the search box works. Closing Help with **Esc**, **F1**, or **Close help** resumes mapping automatically if it was live. Help itself explains its eleven topics, and each topic ends with related-topic buttons.
 
@@ -314,6 +329,7 @@ The Help window footer has **Copy diagnostics**. It copies a short status summar
 - whether the ViGEmBus driver was detected;
 - whether the virtual pad is connected;
 - whether mapping is on;
+- your current pause key;
 - keyboard hook status;
 - profile count and selected profile name;
 - Stick response value and settings file path.
@@ -326,10 +342,10 @@ Tooltips change with the element and its current state. Hover over:
 
 - **a keycap** — see the control's role, its current key, and how capture/cancel/swap work;
 - **a binding row label** — see what the control does, including trigger range and stick ramp behavior;
-- **the status pill or Start/Pause button** — see the meaning of the current state and what F8 will do next;
+- **the status pill or Start/Pause button** — see the meaning of the current state and what your pause key will do next;
 - **a profile name or profile button** — see what switching, New, Duplicate, Reset, or Delete will change;
 - **the Stick response slider** — see the exact milliseconds, the feel at that value, and the rationale for other values;
-- **tabs, the controller preview, the F8 card, the driver footer, the info card, or Help buttons** — see scope, safety, driver status, and where a contextual Help click leads.
+- **tabs, the controller preview, the pause-key card, the driver footer, the info card, or Help buttons** — see scope, safety, driver status, and where a contextual Help click leads.
 
 Tooltips stay open long enough to read. They are plain explanations only; nothing important is available *only* as a tooltip, since every topic is also in Help.
 
@@ -344,9 +360,9 @@ KeyGrip installs a global low-level keyboard hook. When **Mapping live** is on:
 - pressing a mapped key updates the virtual controller and suppresses that key from the rest of Windows;
 - releasing that key releases its control;
 - pressing an unmapped key passes it through untouched;
-- `F8` is handled by KeyGrip and never reaches the focused app.
+- your **pause key** is handled by KeyGrip and never reaches the focused app.
 
-This is why you should pause with F8 before typing elsewhere. Unmapped keys are always safe to use.
+This is why you should pause with your pause key before typing elsewhere. Unmapped keys are always safe to use.
 
 ### Safety properties
 
@@ -368,20 +384,20 @@ Some competitive games restrict virtual controllers, remapping, or macros. Check
 
 | Input | Action |
 |---|---|
-| `F8` | Start or pause mapping from any app. Reserved; cannot be bound. |
-| `F1` | Open Help when the main window has focus and F1 is not mapped while live. |
-| `Esc` | Cancel key capture; clear Help search if non-empty; otherwise close Help. |
+| Pause key (default `F8`) | Start or pause mapping from any app. Choose it beside **PAUSE KEY**. It cannot be used as a controller binding. |
+| `F1` | Open Help when the main window has focus and F1 is neither mapped while live nor chosen as the pause key. |
+| `Esc` | Cancel key capture; clear Help search if non-empty; otherwise close Help. Not assignable. |
 | `Ctrl+F` | Focus the Help search box. |
 | `Enter` | In Help search, open the first match. In the main window, Enter is the Start button while mapping is live. |
 
 ### Minimizing and the tray icon
 
-- Minimizing hides KeyGrip in the notification area. It keeps running, and F8 keeps working.
+- Minimizing hides KeyGrip in the notification area. It keeps running, and your pause key keeps working.
 - Double-click the tray icon, or right-click it and choose **Open KeyGrip**, to restore the window.
 - The tray menu also has **Start mapping / Pause mapping** and **Exit KeyGrip**.
 - Closing the main window with **X** exits completely, removes the virtual pad, and releases the keyboard hook.
 
-The tray tooltip mirrors the state: Paused, Starting controller, Mapping live, or Binding a key.
+The tray tooltip mirrors the state: Paused, Starting controller, Mapping live, Binding a key, or Choosing pause key.
 
 ## 13. Setting up ViGEmBus
 
@@ -390,7 +406,7 @@ ViGEmBus is the kernel-mode bus driver that lets KeyGrip create a virtual contro
 1. Go to [github.com/ViGEm/ViGEmBus/releases](https://github.com/ViGEm/ViGEmBus/releases).
 2. Download the latest installer from the release assets, run it, and approve the Windows prompt.
 3. Restart Windows if the installer asks.
-4. Start KeyGrip or press **F8** if it was already running. The footer should say **ViGEmBus ready · pad idle**.
+4. Start KeyGrip or press your pause key if it was already running. The footer should say **ViGEmBus ready · pad idle**.
 5. If connection still fails, open `services.msc`, confirm the **ViGEmBus** service is running, and restart KeyGrip.
 
 Use only the official ViGEmBus releases page. The error banner's **Open ViGEmBus releases** button opens it in your default browser.
@@ -401,7 +417,7 @@ Use only the official ViGEmBus releases page. The error banner's **Open ViGEmBus
 |---|---|
 | **ViGEmBus ready · pad idle** | Driver found; mapping is off. |
 | **Virtual pad connected** | The virtual Xbox 360 controller is attached. |
-| **ViGEmBus not detected** | The driver file was not found; install it or check the service, then press F8 to retry. |
+| **ViGEmBus not detected** | The driver file was not found; install it or check the service, then press your pause key once to retry. |
 
 ## 14. Troubleshooting
 
@@ -409,7 +425,7 @@ Use only the official ViGEmBus releases page. The error banner's **Open ViGEmBus
 
 | Check | What to do |
 |---|---|
-| Status pill | It must say **Mapping live**. Press F8 or click **Start mapping**. |
+| Status pill | It must say **Mapping live**. Press your pause key (F8 by default) or click **Start mapping**. |
 | Focus | Click the game window after enabling. Some games read input only while active. |
 | Game settings | Select the Xbox controller, not keyboard-only or a DirectInput-only device. |
 | Elevation | If the game runs as administrator, run KeyGrip as administrator too. |
@@ -418,18 +434,19 @@ Use only the official ViGEmBus releases page. The error banner's **Open ViGEmBus
 
 ### Keyboard or capture problems
 
-- **A key types instead of acting** — it may be unassigned in this profile, or mapping is paused. Press F8 to pause, inspect or change the keycap, then resume.
+- **A key types instead of acting** — it may be unassigned in this profile, or mapping is paused. Press your pause key to pause, inspect or change the keycap, then resume.
 - **A mapped key seems ignored** — confirm which profile is selected and that the keycap names the physical key you pressed. Keys are matched by scan code, so a different keyboard layout may show a different printed name.
 - **No key registers while capturing** — another keyboard-macro or anti-cheat tool may be competing for hooks. Close it, try another key, or cancel with Esc.
-- **F1 does not open Help** — F1 may be bound to a control and swallowed while mapping is live. Pause with F8 or click the Help button.
+- **F1 does not open Help** — F1 may be bound to a control or chosen as the pause key and swallowed while mapping is live. Press your pause key or click the Help button.
 
 ### Controller or profile problems
 
-- **Virtual controller unavailable** — install or repair ViGEmBus from the official link, confirm the ViGEmBus service is running, then press F8 to retry.
-- **ViGEmBus not detected after installing** — press F8 once or restart KeyGrip to refresh the sidebar status.
+- **Virtual controller unavailable** — install or repair ViGEmBus from the official link, confirm the ViGEmBus service is running, then press your pause key to retry.
+- **ViGEmBus not detected after installing** — press your pause key once or restart KeyGrip to refresh the sidebar status.
+- **A new pause key was refused** — the key is used by a controller binding in at least one profile. Rebind that control in every profile that uses it, or pick a different pause key. Esc or Cancel keeps the current pause key.
 - **Profiles could not be read** — use the backup path shown in the message. Close KeyGrip, copy the backup to `profiles.json`, and reopen. If the message mentions a newer format, use the KeyGrip version that created it.
 - **Reset or Delete did nothing** — both ask for confirmation. Choosing No leaves the profile untouched. The last profile cannot be deleted.
-- **A mapped key types in another app** — mapping is live for all apps, not just the game. Press F8 to pause.
+- **A mapped key types in another app** — mapping is live for all apps, not just the game. Press your pause key to pause.
 
 ### Still stuck?
 
@@ -442,7 +459,7 @@ KeyGrip is local-only:
 - no account, cloud sync, telemetry, ads, or background network calls;
 - profile data lives only in `%APPDATA%\KeyGrip\profiles.json` (plus backups next to it if a read fails);
 - the keyboard hook sees key transitions only to decide whether a key is mapped; KeyGrip does not write a key log, save pressed keys, or send them anywhere;
-- **Copy diagnostics** copies only the version/status summary listed in [section 10](#10-in-app-help-center-and-tooltips); it does not copy bindings or typed content;
+- **Copy diagnostics** copies only the version/status summary listed in [section 10](#10-in-app-help-center-and-tooltips), including the current pause key name; it does not copy bindings or typed content;
 - the **Full guide on GitHub** and **Open ViGEmBus releases** buttons open your default browser only when you click them.
 
 The app's test-only socket and screenshot switches are opt-in command-line features for the development harness; see [DEVELOPMENT.md](DEVELOPMENT.md).

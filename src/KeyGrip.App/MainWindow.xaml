@@ -66,7 +66,7 @@
                             CornerRadius="18" Padding="13,8" Margin="0,0,10,0"
                             VerticalAlignment="Center"
                             ToolTipService.InitialShowDelay="280" ToolTipService.ShowDuration="30000"
-                            ToolTip="Paused means every key passes through. Press F8 or Start mapping to go live.">
+                            ToolTip="Paused means every key passes through. Press your pause key or Start mapping to go live.">
                         <StackPanel Orientation="Horizontal">
                             <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource DimBrush}"
                                      VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -88,7 +88,7 @@
                     </Button>
                     <Button x:Name="ToggleMappingButton" Style="{StaticResource PrimaryButtonStyle}"
                             Width="178" Height="42" Click="ToggleMappingButton_Click"
-                            ToolTip="Start or pause mapping (F8)">
+                            ToolTip="Start or pause mapping (uses your chosen pause key)">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock x:Name="ToggleIcon" Text="&#xE768;" FontFamily="Segoe MDL2 Assets"
                                        FontSize="12" Margin="0,0,9,0" VerticalAlignment="Center" />
@@ -242,29 +242,37 @@
                     <Border Grid.Row="2" />
 
                     <StackPanel Grid.Row="3">
-                        <Border Background="#14221B" BorderBrush="#2A4531" BorderThickness="1"
-                                CornerRadius="14" Padding="13,11" Cursor="Hand"
+                        <Border x:Name="PauseCard" Background="#14221B" BorderBrush="#2A4531" BorderThickness="1"
+                                CornerRadius="14" Padding="12,10" Cursor="Hand"
                                 MouseLeftButtonUp="OpenSafetyHelp_MouseLeftButtonUp"
                                 ToolTipService.InitialShowDelay="280" ToolTipService.ShowDuration="30000"
-                                ToolTip="F8 starts or pauses mapping from any app, even while KeyGrip is minimized. Mapped keys are captured only while mapping is live. Click for the full virtual-pad and safety guide.">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Border Width="40" Height="35" Background="{StaticResource AccentBrush}"
-                                        CornerRadius="9" VerticalAlignment="Top">
-                                    <TextBlock Text="F8" FontFamily="Bahnschrift" FontWeight="Bold"
-                                               FontSize="14" Foreground="{StaticResource AccentInkBrush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <StackPanel Grid.Column="1" Margin="10,0,0,0">
-                                    <TextBlock Text="Your instant escape hatch" FontSize="12" FontWeight="SemiBold" />
-                                    <TextBlock Text="Press F8 anywhere to start or pause. Mapped keys are only swallowed while live."
-                                               FontSize="10.6" Foreground="{StaticResource MutedBrush}"
-                                               TextWrapping="Wrap" Margin="0,2,0,0" LineHeight="14.5" />
-                                </StackPanel>
-                            </Grid>
+                                ToolTip="Your pause key starts or pauses mapping from any app, even while KeyGrip is minimized. Click Change to choose a different key, or click the card for the full virtual-pad and safety guide.">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="PAUSE KEY" FontSize="10.5" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                                    <Button x:Name="PauseKeyButton" Grid.Column="1" Content="F8"
+                                            Style="{StaticResource KeycapButtonStyle}" Height="28"
+                                            MinWidth="42" MinHeight="27" Padding="8,3" Margin="0,0,5,0"
+                                            Click="PauseKeyButton_Click" AutomationProperties.Name="Change pause key"
+                                            ToolTipService.InitialShowDelay="280" ToolTipService.ShowDuration="30000"
+                                            ToolTip="Click to choose a new global pause key. The current key stays active until you press a new one; Esc or Cancel keeps it." />
+                                    <Button x:Name="PauseKeyChangeButton" Grid.Column="2" Content="Change"
+                                            Style="{StaticResource GhostButtonStyle}" Height="28" Padding="8,0"
+                                            Click="PauseKeyButton_Click"
+                                            ToolTipService.InitialShowDelay="280" ToolTipService.ShowDuration="30000"
+                                            ToolTip="Choose a new global pause key. It starts or pauses mapping from any app and is saved automatically." />
+                                </Grid>
+                                <TextBlock x:Name="PauseKeyHint"
+                                           Text="Press F8 anywhere to start or pause. Mapped keys are only swallowed while live."
+                                           Margin="0,7,0,0" FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                           TextWrapping="Wrap" LineHeight="14.2" />
+                            </StackPanel>
                         </Border>
 
                         <Grid Margin="3,9,3,0" Background="Transparent" Cursor="Hand"
@@ -282,7 +290,7 @@
                             <TextBlock x:Name="DriverStatusText" Grid.Column="1" Text="ViGEmBus ready"
                                        FontSize="10.5" Foreground="{StaticResource DimBrush}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Grid.Column="2" Text="v1.1" FontSize="10" Foreground="{StaticResource DimBrush}"
+                            <TextBlock Grid.Column="2" Text="v1.2" FontSize="10" Foreground="{StaticResource DimBrush}"
                                        Margin="8,0,0,0" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
@@ -400,7 +408,8 @@
                                     <TextBlock x:Name="CaptureTitle" Text="Press a key…"
                                                FontSize="12.3" FontWeight="SemiBold"
                                                Foreground="{StaticResource WarmBrush}" />
-                                    <TextBlock Text="Esc or F8 cancels · mapping pauses while you choose"
+                                    <TextBlock x:Name="CaptureHintText"
+                                               Text="Esc or Cancel keeps the current binding · mapping pauses while you choose"
                                                FontSize="10.3" Foreground="{StaticResource MutedBrush}"
                                                Margin="0,2,0,0" />
                                 </StackPanel>

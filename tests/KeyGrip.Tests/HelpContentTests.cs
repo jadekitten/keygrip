@@ -40,6 +40,8 @@ internal static class HelpContentTests
             TestRunner.True(HelpContent.Search("swap").Any(topic => topic.Id == "bindings"), "Body keyword search");
             TestRunner.True(HelpContent.Search("profile backup").Any(topic => topic.Id == "profiles"), "Multi-term search");
             TestRunner.True(HelpContent.Search("F8").Any(topic => topic.Id == "virtual-pad"), "Shortcut search");
+            TestRunner.True(HelpContent.Search("pause key").Any(topic => topic.Id == "virtual-pad"), "Configurable pause-key search");
+            TestRunner.True(HelpContent.Search("choose your own pause key").Any(topic => topic.Id == "virtual-pad"), "Pause-key instructions search");
             TestRunner.True(HelpContent.Search("zzzz-not-a-real-topic").Count == 0, "No-match search returns empty");
         });
     }

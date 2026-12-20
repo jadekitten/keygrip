@@ -44,11 +44,6 @@ public sealed class MappingEngine
                 throw new ArgumentException($"No binding for {info.Control}.", nameof(bindings));
             }
 
-            if (KeyNames.IsReserved(binding))
-            {
-                throw new ArgumentException($"F8 is reserved and cannot be bound to {info.Control}.", nameof(bindings));
-            }
-
             if (!newLookup.TryAdd(binding.Id, info.Control))
             {
                 throw new ArgumentException($"The key '{binding.Name}' is bound more than once.", nameof(bindings));

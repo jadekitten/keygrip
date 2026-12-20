@@ -264,12 +264,12 @@ public sealed class VirtualPadOutput : IDisposable
             || text.Contains("driver", StringComparison.OrdinalIgnoreCase)
             || text.Contains("DLL", StringComparison.OrdinalIgnoreCase))
         {
-            return "ViGEmBus was not found or is not running. Install the official ViGEmBus driver, then try again with F8.";
+            return "ViGEmBus was not found or is not running. Install the official ViGEmBus driver, then press your pause key or click Start mapping to try again.";
         }
 
         if (string.IsNullOrWhiteSpace(text))
         {
-            return "Windows could not start the virtual Xbox 360 controller. Try again with F8.";
+            return "Windows could not start the virtual Xbox 360 controller. Try again with your pause key or Start mapping.";
         }
 
         return $"Windows could not start the virtual controller: {text}";

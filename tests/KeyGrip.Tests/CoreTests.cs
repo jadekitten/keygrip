@@ -31,7 +31,10 @@ internal static class CoreTests
             }
 
             TestRunner.Equal(24, bindings.Values.Select(binding => binding.Id).Distinct().Count(), "Unique keys");
-            TestRunner.True(bindings.Values.All(binding => !KeyNames.IsReserved(binding)), "F8 must not be a default");
+            var defaultPauseKey = DefaultMappings.CreatePauseHotkey();
+            TestRunner.Equal("F8", defaultPauseKey.Name, "Default pause key name");
+            TestRunner.True(bindings.Values.All(binding => binding.Id != defaultPauseKey.Id), "The default pause key is not a default control binding");
+            TestRunner.True(bindings.Values.All(binding => !KeyNames.IsEscape(binding)), "Esc is never a default control binding");
             TestRunner.Equal(24, DefaultMappings.CreateBindings().Count, "Stable defaults");
         });
 
@@ -54,6 +57,9 @@ internal static class CoreTests
             TestRunner.Equal(data.Profiles[0].Id, data.SelectedProfileId, "Default selection");
             TestRunner.Equal(55, data.StickResponseMs, "Default stick response");
             TestRunner.Equal(24, data.SelectedProfile.Bindings.Count, "Default profile bindings");
+            TestRunner.Equal("F8", data.PauseHotkey.Name, "Default pause key");
+            TestRunner.Equal(DefaultMappings.CreatePauseHotkey().Id, data.PauseHotkey.Id, "Default pause key identity");
+            TestRunner.Equal(2, data.Version, "Current profile format version");
         });
     }
 
@@ -90,14 +96,29 @@ internal static class CoreTests
             TestRunner.Equal(DefaultMappings.CreateBindings()[PadControl.A].Id, bindings[PadControl.A].Id, "A unchanged");
         });
 
-        tests.Run("F8 is rejected as a binding", () =>
+        tests.Run("the current pause key is rejected as a control binding", () =>
         {
             var bindings = new Dictionary<PadControl, KeyBinding>(DefaultMappings.CreateBindings());
             var before = bindings[PadControl.A];
-            var f8 = new KeyBinding { VirtualKey = 0x77, ScanCode = 0x42, Name = "F8" };
-            var result = MappingEditor.Rebind(bindings, PadControl.A, f8);
+            var pauseKey = DefaultMappings.CreatePauseHotkey();
+            var result = MappingEditor.Rebind(bindings, PadControl.A, pauseKey, pauseKey.Id);
             TestRunner.Equal(RebindOutcome.Reserved, result.Outcome, "Outcome");
             TestRunner.Equal(before.Id, bindings[PadControl.A].Id, "Binding untouched");
+
+            var escape = new KeyBinding { VirtualKey = 0x1B, ScanCode = 0x01, Name = "Esc" };
+            var escapeResult = MappingEditor.Rebind(bindings, PadControl.A, escape, pauseKey.Id);
+            TestRunner.Equal(RebindOutcome.Reserved, escapeResult.Outcome, "Escape remains reserved for cancel");
+        });
+
+        tests.Run("F8 becomes assignable when the pause key is something else", () =>
+        {
+            var bindings = new Dictionary<PadControl, KeyBinding>(DefaultMappings.CreateBindings());
+            var pauseKey = new KeyBinding { VirtualKey = 0x50, ScanCode = 0x19, Name = "P" };
+            var f8 = DefaultMappings.CreatePauseHotkey();
+            var result = MappingEditor.Rebind(bindings, PadControl.A, f8, pauseKey.Id);
+            TestRunner.Equal(RebindOutcome.Bound, result.Outcome, "Outcome");
+            TestRunner.Equal(f8.Id, bindings[PadControl.A].Id, "A now uses F8");
+            TestRunner.True(bindings.Values.All(binding => binding.Id != pauseKey.Id), "The active pause key stays free");
         });
     }
 
@@ -241,7 +262,7 @@ internal static class CoreTests
 
     private static void RunValidationTests(TestRunner tests)
     {
-        tests.Run("engine rejects incomplete, duplicate and reserved bindings", () =>
+        tests.Run("engine rejects incomplete and duplicate bindings while treating F8 as ordinary data", () =>
         {
             var complete = DefaultMappings.CreateBindings();
             var missing = complete.ToDictionary(pair => pair.Key, pair => pair.Value);
@@ -257,7 +278,8 @@ internal static class CoreTests
             var withF8 = complete.ToDictionary(pair => pair.Key, pair => pair.Value);
             withF8[PadControl.A] = new KeyBinding { VirtualKey = 0x77, ScanCode = 0x42, Name = "F8" };
             var f8Engine = new MappingEngine(0);
-            Throws<ArgumentException>(() => f8Engine.SetBindings(withF8, 0));
+            f8Engine.SetBindings(withF8, 0);
+            TestRunner.True(f8Engine.IsMapped(new KeyId(0x42, false, 0)), "F8 press can be mapped when the pause key is different");
         });
 
         tests.Run("stick response is clamped to 0..200", () =>
@@ -272,7 +294,7 @@ internal static class CoreTests
 
     private static void RunNormalizerTests(TestRunner tests)
     {
-        tests.Run("normalizer repairs missing, duplicate and reserved bindings", () =>
+        tests.Run("normalizer repairs missing, duplicate and pause-key-colliding bindings", () =>
         {
             var data = new MappingData
             {
@@ -308,8 +330,9 @@ internal static class CoreTests
                 TestRunner.Equal(24, profile.Bindings.Count, $"Bindings for {profile.Name}");
                 TestRunner.Equal(24, profile.Bindings.Values.Select(binding => binding.Id).Distinct().Count(),
                     $"Unique keys for {profile.Name}");
-                TestRunner.True(profile.Bindings.Values.All(binding => !KeyNames.IsReserved(binding)),
-                    $"No reserved key in {profile.Name}");
+                TestRunner.True(profile.Bindings.Values.All(binding =>
+                        !KeyNames.IsEscape(binding) && binding.Id != data.PauseHotkey.Id),
+                    $"No cancel or pause key in {profile.Name}");
                 TestRunner.True(profile.Name.Length > 0, "Non-empty name");
             }
 
@@ -317,6 +340,47 @@ internal static class CoreTests
             TestRunner.Equal(0x23, repaired.Bindings[PadControl.B].ScanCode, "Valid B kept");
             TestRunner.Equal("H", repaired.Bindings[PadControl.B].Name, "Valid B name kept");
             TestRunner.Equal(0x13, repaired.Bindings[PadControl.Y].ScanCode, "Valid Y kept");
+        });
+
+        tests.Run("custom pause key is preserved when no profile uses it", () =>
+        {
+            var data = MappingData.CreateDefault();
+            var pause = new KeyBinding { VirtualKey = 0x50, ScanCode = 0x19, Name = "P" };
+            data.PauseHotkey = pause;
+            ProfileNormalizer.Normalize(data);
+            TestRunner.Equal(pause.Id, data.PauseHotkey.Id, "Custom pause key kept");
+            TestRunner.Equal("P", data.PauseHotkey.Name, "Custom pause key name kept");
+            TestRunner.True(data.Profiles.All(profile => profile.Bindings.Values.All(binding => binding.Id != pause.Id)),
+                "No profile binds the pause key");
+        });
+
+        tests.Run("pause key collisions fall back to F8 and free F8 in bindings", () =>
+        {
+            var data = MappingData.CreateDefault();
+            var pause = new KeyBinding { VirtualKey = 0x50, ScanCode = 0x19, Name = "P" };
+            data.PauseHotkey = pause;
+            data.Profiles[0].Bindings[PadControl.A] = pause;
+            ProfileNormalizer.Normalize(data);
+            TestRunner.Equal("F8", data.PauseHotkey.Name, "Conflicting pause key restored to F8");
+            TestRunner.Equal(pause.Id, data.Profiles[0].Bindings[PadControl.A].Id, "Control keeps its valid non-pause key");
+            TestRunner.True(data.Profiles[0].Bindings[PadControl.A].Id != data.PauseHotkey.Id, "No collision remains");
+            TestRunner.Equal(24, data.Profiles[0].Bindings.Count, "Profile stays complete");
+        });
+
+        tests.Run("Escape, null or malformed pause keys restore to F8", () =>
+        {
+            var data = MappingData.CreateDefault();
+            data.PauseHotkey = new KeyBinding { VirtualKey = 0x1B, ScanCode = 0x01, Name = "Esc" };
+            ProfileNormalizer.Normalize(data);
+            TestRunner.Equal("F8", data.PauseHotkey.Name, "Escape cannot be a pause key");
+
+            data.PauseHotkey = null!;
+            ProfileNormalizer.Normalize(data);
+            TestRunner.Equal("F8", data.PauseHotkey.Name, "Null pause key falls back to F8");
+
+            data.PauseHotkey = new KeyBinding { VirtualKey = 0, ScanCode = 0, Name = "" };
+            ProfileNormalizer.Normalize(data);
+            TestRunner.Equal("F8", data.PauseHotkey.Name, "Malformed pause key falls back to F8");
         });
 
         tests.Run("normalizer creates a default when no profiles exist", () =>
@@ -343,6 +407,8 @@ internal static class CoreTests
                 data.StickResponseMs = 120;
                 var second = DefaultMappings.CreateProfile("second", "Combat");
                 second.Bindings[PadControl.A] = new KeyBinding { VirtualKey = 0x48, ScanCode = 0x23, Name = "H" };
+                var pause = new KeyBinding { VirtualKey = 0x50, ScanCode = 0x19, Name = "P" };
+                data.PauseHotkey = pause;
                 data.Profiles.Add(second);
                 data.SelectedProfileId = second.Id;
                 store.Save(data);
@@ -356,7 +422,46 @@ internal static class CoreTests
                 TestRunner.Equal("Combat", loaded.SelectedProfile.Name, "Profile name round trip");
                 TestRunner.Equal("H", loaded.SelectedProfile.Bindings[PadControl.A].Name, "Binding round trip");
                 TestRunner.Equal((KeyId)new(0x23, false, 0), loaded.SelectedProfile.Bindings[PadControl.A].Id, "Binding ID round trip");
+                TestRunner.Equal(pause.Id, loaded.PauseHotkey.Id, "Pause hotkey ID round trip");
+                TestRunner.Equal("P", loaded.PauseHotkey.Name, "Pause hotkey name round trip");
+                TestRunner.Equal(2, loaded.Version, "Current format version round trip");
                 TestRunner.True(store.Warning is null, "No warning for valid data");
+            }
+            finally
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+        });
+
+        tests.Run("version 1 profiles migrate to format 2 and gain the default pause key", () =>
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "KeyGripTests-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                string path = Path.Combine(directory, "profiles.json");
+                var options = new System.Text.Json.JsonSerializerOptions
+                {
+                    WriteIndented = true,
+                    Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+                };
+                var legacy = System.Text.Json.JsonSerializer.SerializeToNode(MappingData.CreateDefault(), options)!.AsObject();
+                legacy["Version"] = 1;
+                legacy.Remove("PauseHotkey");
+                File.WriteAllText(path, legacy.ToJsonString());
+
+                var store = new ProfileStore(path);
+                var loaded = store.Load();
+                TestRunner.True(store.Warning is null, "Valid legacy file loads without a warning");
+                TestRunner.Equal(2, loaded.Version, "Legacy format upgraded in memory");
+                TestRunner.Equal("F8", loaded.PauseHotkey.Name, "Legacy profiles get F8 as the default pause key");
+                TestRunner.Equal("Space", loaded.SelectedProfile.Bindings[PadControl.A].Name, "Legacy bindings survive migration");
+                TestRunner.Equal(24, loaded.SelectedProfile.Bindings.Count, "Legacy profile remains complete");
+
+                store.Save(loaded);
+                string saved = File.ReadAllText(path);
+                TestRunner.True(saved.Contains("\"PauseHotkey\"", StringComparison.Ordinal), "Upgraded file persists PauseHotkey");
+                TestRunner.True(saved.Contains("\"Version\": 2", StringComparison.Ordinal), "Upgraded file persists format version 2");
             }
             finally
             {

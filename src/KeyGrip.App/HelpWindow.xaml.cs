@@ -55,6 +55,8 @@ public partial class HelpWindow : Window
         _currentTopic = HelpContent.Find(initialTopicId) ?? HelpContent.Topics[0];
         _currentTopicId = _currentTopic.Id;
         HelpFooterMeta.Text = $"KeyGrip {AppVersion} · GPL-3.0-only · offline help";
+        HelpPauseKeyText.Text = _controller.Data.PauseHotkey.Name;
+        HelpPauseKeyBadge.ToolTip = $"{_controller.Data.PauseHotkey.Name} is your current pause key. Press it in KeyGrip to start or pause mapping.";
 
         Loaded += HelpWindow_Loaded;
     }
@@ -661,6 +663,7 @@ public partial class HelpWindow : Window
             builder.AppendLine($"ViGEmBus driver: {(_controller.DriverPresent ? "detected" : "not detected")}");
             builder.AppendLine($"Virtual pad: {(_controller.Output.IsConnected ? "connected" : "disconnected")}");
             builder.AppendLine($"Mapping: {(_controller.IsMappingOn ? "on" : "off")}");
+            builder.AppendLine($"Pause key: {_controller.Data.PauseHotkey.Name}");
             builder.AppendLine($"Keyboard hook: {(string.IsNullOrEmpty(_controller.HookError) ? "installed" : _controller.HookError)}");
             builder.AppendLine($"Profiles: {_controller.Data.Profiles.Count} (selected: {_controller.SelectedProfile.Name})");
             builder.AppendLine($"Stick response: {_controller.Data.StickResponseMs} ms");

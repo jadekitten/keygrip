@@ -249,6 +249,115 @@ internal static class EndToEndTests
                 report.Add("- Keys passed through while Help was open (handled=0) and mapping resumed after closing it");
             });
 
+            Step("pause key can change to P, freeing F8 for a controller binding, then both restore", () =>
+            {
+                RequirePadReady();
+                TestRunner.True(Client().Send("CAPTUREPAUSE").StartsWith("OK capturing=pause-key", StringComparison.Ordinal),
+                    "Could not begin pause-key capture");
+
+                // A key owned by any controller binding must be refused without ending capture.
+                RequireHandled(Client().Send("KEY down 0x20 0x39 0"), "Space while choosing pause key");
+                RequireHandled(Client().Send("KEY up 0x20 0x39 0"), "Space up while choosing pause key");
+                TestRunner.True(Client().Send("STATUS").Contains("capturing=1 controller=pause-key", StringComparison.Ordinal),
+                    "Rejected pause-key candidate should leave pause capture active");
+
+                RequireHandled(Client().Send("KEY down 0x50 0x19 0"), "P while choosing pause key");
+                RequireHandled(Client().Send("KEY up 0x50 0x19 0"), "P up after choosing pause key");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => XInputProbe.Read(virtualIndex).IsNeutral, 2000),
+                    "Choosing P as pause key should leave the live pad neutral");
+                var stored = new ProfileStore(profilePath).Load();
+                TestRunner.Equal("P", stored.PauseHotkey.Name, "Pause hotkey saved as P");
+                TestRunner.Equal("Space", stored.SelectedProfile.Bindings[PadControl.A].Name, "A binding survived rejected pause candidate");
+                report.Add("- Pause key changed to P; Space was refused as a pause candidate and A stayed on Space");
+
+                string f8Down = Client().Send("KEY down 0x77 0x42 0");
+                string f8Up = Client().Send("KEY up 0x77 0x42 0");
+                TestRunner.True(f8Down.StartsWith("OK handled=0", StringComparison.Ordinal),
+                    $"Old pause key F8 should pass through after setting P: {f8Down}");
+                TestRunner.True(f8Up.StartsWith("OK handled=0", StringComparison.Ordinal),
+                    $"Old pause key F8 key-up should pass through: {f8Up}");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => XInputProbe.Read(virtualIndex).IsNeutral, 400),
+                    "Pass-through F8 must not move the controller");
+
+                TestRunner.True(Client().Send("CAPTURE A").StartsWith("OK capturing=A", StringComparison.Ordinal),
+                    "Could not start capturing A");
+                RequireHandled(Client().Send("KEY down 0x77 0x42 0"), "F8 captured for A");
+                RequireHandled(Client().Send("KEY up 0x77 0x42 0"), "F8 up after capture");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => XInputProbe.Read(virtualIndex).IsNeutral, 1500),
+                    "Capture key should not press A");
+                stored = new ProfileStore(profilePath).Load();
+                TestRunner.Equal("F8", stored.SelectedProfile.Bindings[PadControl.A].Name, "A is now bound to F8");
+                TestRunner.Equal("P", stored.PauseHotkey.Name, "Pause key remains P");
+
+                RequireHandled(Client().Send("KEY down 0x77 0x42 0"), "F8 as the A button");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => XInputProbe.Read(virtualIndex).Buttons == PadControls.AMask, 2000),
+                    "F8 did not press A after it was freed and rebound");
+                RequireHandled(Client().Send("KEY up 0x77 0x42 0"), "F8 up as A");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => XInputProbe.Read(virtualIndex).IsNeutral, 2000),
+                    "F8 did not release A");
+                report.Add("- F8 passed through while unbound, then successfully worked as the A button after rebinding");
+
+                RequireHandled(Client().Send("KEY down 0x50 0x19 0"), "P pause");
+                RequireHandled(Client().Send("KEY up 0x50 0x19 0"), "P pause up");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => !XInputProbe.Read(virtualIndex).Connected, 4000),
+                    "P did not pause mapping and disconnect the pad");
+                string pausedF8 = Client().Send("KEY down 0x77 0x42 0");
+                Client().Send("KEY up 0x77 0x42 0");
+                TestRunner.True(pausedF8.StartsWith("OK handled=0", StringComparison.Ordinal),
+                    $"F8 should pass through while paused: {pausedF8}");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => !XInputProbe.Read(virtualIndex).Connected, 350),
+                    "Paused F8 must not resume or reconnect the pad");
+
+                RequireHandled(Client().Send("KEY down 0x50 0x19 0"), "P resume");
+                RequireHandled(Client().Send("KEY up 0x50 0x19 0"), "P resume up");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() =>
+                    {
+                        for (int index = 0; index < 4; index++)
+                        {
+                            if (!baseline[index].Connected && XInputProbe.Read(index).Connected)
+                            {
+                                virtualIndex = index;
+                                return true;
+                            }
+                        }
+
+                        return false;
+                    }, 5000),
+                    "P did not resume mapping and reconnect the virtual pad");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => XInputProbe.Read(virtualIndex).IsNeutral, 2000),
+                    "Resumed pad was not neutral");
+                report.Add("- P paused and resumed mapping; F8 passed through while paused");
+
+                // Restore the default Space -> A and F8 pause key for the remaining tests.
+                TestRunner.True(Client().Send("CAPTURE A").StartsWith("OK capturing=A", StringComparison.Ordinal),
+                    "Could not restore A to Space");
+                RequireHandled(Client().Send("KEY down 0x20 0x39 0"), "Space captured back for A");
+                RequireHandled(Client().Send("KEY up 0x20 0x39 0"), "Space up after restore");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => XInputProbe.Read(virtualIndex).IsNeutral, 1500),
+                    "Restoring Space should not press A");
+                TestRunner.True(Client().Send("CAPTUREPAUSE").StartsWith("OK capturing=pause-key", StringComparison.Ordinal),
+                    "Could not restore pause key to F8");
+                RequireHandled(Client().Send("KEY down 0x77 0x42 0"), "F8 captured back as pause key");
+                RequireHandled(Client().Send("KEY up 0x77 0x42 0"), "F8 up after pause restore");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => XInputProbe.Read(virtualIndex).IsNeutral, 1500),
+                    "Restoring pause key should leave the pad neutral");
+                stored = new ProfileStore(profilePath).Load();
+                TestRunner.Equal("F8", stored.PauseHotkey.Name, "Pause key restored to F8");
+                TestRunner.Equal("Space", stored.SelectedProfile.Bindings[PadControl.A].Name, "A restored to Space");
+                report.Add("- Defaults restored: Space → A, F8 pause key");
+            });
+
             Step("rebinding A to H swaps live, saves to disk, and rejects old/new keys correctly", () =>
             {
                 RequirePadReady();

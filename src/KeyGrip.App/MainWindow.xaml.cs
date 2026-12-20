@@ -54,6 +54,7 @@ public partial class MainWindow : Window
         UpdateStickText(_controller.Data.StickResponseMs);
 
         UpdateTabs();
+        UpdatePauseKeyUi();
         CreateTrayIcon();
         Loaded += MainWindow_Loaded;
     }
@@ -154,8 +155,9 @@ public partial class MainWindow : Window
             case "STATUS":
                 return $"STATUS on={(_controller.IsMappingOn ? 1 : 0)} " +
                        $"connected={(_controller.Output.IsConnected ? 1 : 0)} " +
-                       $"capturing={(_controller.CaptureControl.HasValue ? 1 : 0)} " +
-                       $"controller={_controller.CaptureControl?.ToString() ?? "-"} " +
+                       $"capturing={(_controller.IsCapturing ? 1 : 0)} " +
+                       $"controller={(_controller.CaptureControl?.ToString() ?? (_controller.IsCapturingPauseKey ? "pause-key" : "-"))} " +
+                       $"pause={(_controller.Data.PauseHotkey.Name.Contains(' ') ? _controller.Data.PauseHotkey.Name.Replace(' ', '_') : _controller.Data.PauseHotkey.Name)} " +
                        $"help={(_helpWindow is { IsVisible: true } ? 1 : 0)} " +
                        $"error={_controller.OutputError ?? "-"}";
 
@@ -163,6 +165,10 @@ public partial class MainWindow : Window
                                 && Enum.TryParse<PadControl>(parts[1], ignoreCase: true, out var control):
                 _controller.BeginCapture(control);
                 return $"OK capturing={control}";
+
+            case "CAPTUREPAUSE":
+                _controller.BeginPauseKeyCapture();
+                return "OK capturing=pause-key";
 
             case "OPENHELP" when parts.Length >= 2:
                 string helpTopic = parts[1];
@@ -183,7 +189,7 @@ public partial class MainWindow : Window
                 return "BYE";
 
             default:
-                return "ERR usage: KEY <down|up> <vk> <scan> <0|1> | CAPTURE <control> | OPENHELP <topic> | CLOSEHELP | STATUS | BYE";
+                return "ERR usage: KEY <down|up> <vk> <scan> <0|1> | CAPTURE <control> | CAPTUREPAUSE | OPENHELP <topic> | CLOSEHELP | STATUS | BYE";
         }
     }
 
@@ -325,14 +331,18 @@ public partial class MainWindow : Window
 
         bool on = _controller.IsMappingOn;
         bool connected = _controller.Output.IsConnected;
-        bool capturing = _controller.CaptureControl.HasValue;
+        bool capturing = _controller.IsCapturing;
+        bool capturingPause = _controller.IsCapturingPauseKey;
+        string pauseKey = _controller.Data.PauseHotkey.Name;
 
         if (capturing)
         {
-            StatusText.Text = "Binding a key";
+            StatusText.Text = capturingPause ? "Choosing pause key" : "Binding a key";
             StatusDot.Fill = Res("WarmBrush");
-            StatusPill.ToolTip = "Binding a key: held controls are released and mapping is paused while KeyGrip waits for the new key. Press Esc or F8 to cancel.";
-            ToggleMappingText.Text = "Binding…";
+            StatusPill.ToolTip = capturingPause
+                ? $"Choosing a pause key: held controls are released and mapping is paused. Press a new key; Esc or Cancel keeps {pauseKey}."
+                : "Binding a key: held controls are released and mapping is paused while KeyGrip waits for the new key. Press Esc or Cancel to keep the current binding.";
+            ToggleMappingText.Text = capturingPause ? "Choosing…" : "Binding…";
             ToggleIcon.Text = "\uE769";
             ToggleMappingButton.IsEnabled = false;
             ToggleMappingButton.ToolTip = "Finish or cancel key capture before starting or pausing mapping.";
@@ -341,11 +351,11 @@ public partial class MainWindow : Window
         {
             StatusText.Text = "Mapping live";
             StatusDot.Fill = Res("AccentBrush");
-            StatusPill.ToolTip = "Mapping live: mapped keys are swallowed and sent to the virtual Xbox 360 pad. Unmapped keys pass straight through. Press F8 or Pause mapping to stop.";
+            StatusPill.ToolTip = $"Mapping live: mapped keys are swallowed and sent to the virtual Xbox 360 pad. Unmapped keys pass straight through. Press {pauseKey} or Pause mapping to stop.";
             ToggleMappingText.Text = "Pause mapping";
             ToggleIcon.Text = "\uE769";
             ToggleMappingButton.IsEnabled = true;
-            ToggleMappingButton.ToolTip = "Pause mapping (F8): release held controls, disconnect the virtual pad, and let every key through again.";
+            ToggleMappingButton.ToolTip = $"Pause mapping ({pauseKey}): release held controls, disconnect the virtual pad, and let every key through again.";
         }
         else if (on)
         {
@@ -355,17 +365,17 @@ public partial class MainWindow : Window
             ToggleMappingText.Text = "Pause mapping";
             ToggleIcon.Text = "\uE769";
             ToggleMappingButton.IsEnabled = true;
-            ToggleMappingButton.ToolTip = "Pause mapping (F8): cancel startup, release held controls, and let every key through.";
+            ToggleMappingButton.ToolTip = $"Pause mapping ({pauseKey}): cancel startup, release held controls, and let every key through.";
         }
         else
         {
             StatusText.Text = "Paused";
             StatusDot.Fill = Res("DimBrush");
-            StatusPill.ToolTip = "Paused: every key passes straight through and no virtual pad is connected. Press F8 or Start mapping to go live.";
+            StatusPill.ToolTip = $"Paused: every key passes straight through and no virtual pad is connected. Press {pauseKey} or Start mapping to go live.";
             ToggleMappingText.Text = "Start mapping";
             ToggleIcon.Text = "\uE768";
             ToggleMappingButton.IsEnabled = string.IsNullOrEmpty(_controller.HookError);
-            ToggleMappingButton.ToolTip = "Start mapping (F8): connect the virtual Xbox 360 pad and send mapped keys to it. Unmapped keys still pass through.";
+            ToggleMappingButton.ToolTip = $"Start mapping ({pauseKey}): connect the virtual Xbox 360 pad and send mapped keys to it. Unmapped keys still pass through.";
         }
 
         string? errorTitle = null;
@@ -391,13 +401,25 @@ public partial class MainWindow : Window
             OpenDriverButton.Visibility = showDriverButton ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        if (capturing && _controller.CaptureControl is PadControl target)
+        if (capturing)
         {
             CaptureBanner.Visibility = Visibility.Visible;
-            CaptureTitle.Text = $"Press a key for {PadControls.Get(target).Label}";
+            if (capturingPause)
+            {
+                CaptureTitle.Text = "Press a new pause key";
+                CaptureHintText.Text = $"Esc or Cancel keeps {pauseKey} · mapping pauses while you choose";
+            }
+            else if (_controller.CaptureControl is PadControl target)
+            {
+                CaptureTitle.Text = $"Press a key for {PadControls.Get(target).Label}";
+                CaptureHintText.Text = "Esc or Cancel keeps the current binding · mapping pauses while you choose";
+            }
+
             PreviewStateText.Text = "Waiting for a key…";
             PreviewStateText.Foreground = Res("WarmBrush");
-            PreviewCaption.Text = "Mapping is paused while you choose a key. Press Esc or F8 to cancel.";
+            PreviewCaption.Text = capturingPause
+                ? $"Choose a new key for start/pause. {pauseKey} stays active if you cancel."
+                : "Mapping is paused while you choose a key. Press Esc or Cancel to keep the current binding.";
             CaptionDot.Fill = Res("WarmBrush");
             ControllerPreview.Opacity = 0.84;
         }
@@ -446,6 +468,7 @@ public partial class MainWindow : Window
             DriverStatusText.Text = "ViGEmBus ready · pad idle";
         }
 
+        UpdatePauseKeyUi();
         UpdateTrayState();
     }
 
@@ -471,6 +494,54 @@ public partial class MainWindow : Window
             $"Stick response: {milliseconds} ms. {feel}\n" +
             "This is how long an analog stick takes to reach full tilt (or return to centre) after its keys change. " +
             "0 ms is instant; 200 ms is smoothest. Default: 55 ms. Click the ? beside Stick response for guidance.";
+    }
+
+    private void UpdatePauseKeyUi()
+    {
+        string pauseKey = _controller.Data.PauseHotkey.Name;
+        bool capturingPause = _controller.IsCapturingPauseKey;
+
+        PauseKeyButton.Content = capturingPause ? "Press…" : pauseKey;
+        if (capturingPause)
+        {
+            PauseKeyButton.Background = Res("WarmBrush");
+            PauseKeyButton.Foreground = Res("AccentInkBrush");
+            PauseKeyButton.BorderBrush = Res("WarmBrush");
+        }
+        else
+        {
+            PauseKeyButton.ClearValue(BackgroundProperty);
+            PauseKeyButton.ClearValue(ForegroundProperty);
+            PauseKeyButton.ClearValue(BorderBrushProperty);
+        }
+
+        PauseKeyChangeButton.Content = capturingPause ? "Cancel" : "Change";
+        PauseKeyHint.Text = capturingPause
+            ? $"Press the new pause key… Esc or Cancel keeps {pauseKey}. It starts or pauses mapping from any app."
+            : _controller.IsMappingOn
+                ? $"Press {pauseKey} anywhere to pause or resume. Mapped keys are only swallowed while live."
+                : $"Press {pauseKey} anywhere to start. Mapped keys are swallowed only while live.";
+        PauseKeyButton.ToolTip = capturingPause
+            ? $"Waiting for a new pause key. Press Esc or click Cancel to keep {pauseKey}."
+            : $"{pauseKey} is the current global pause key. Click, then press the key you want to use instead. It must not be used by any controller binding. Esc cancels.";
+        PauseKeyChangeButton.ToolTip = capturingPause
+            ? $"Cancel changing the pause key and keep {pauseKey}."
+            : $"Choose a new global pause key. The current key is {pauseKey}. The new key is saved automatically and must not be used by any controller binding.";
+        PauseCard.ToolTip = capturingPause
+            ? $"Choose a new pause key. Held controls are released while you choose; Esc or Cancel keeps {pauseKey}."
+            : $"Your pause key is {pauseKey}. Press it anywhere to start or pause mapping, even while KeyGrip is minimized. Click Change to choose another key, or click the card for the full virtual-pad and safety guide.";
+    }
+
+    private void PauseKeyButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_controller.IsCapturingPauseKey)
+        {
+            _controller.CancelCapture();
+        }
+        else
+        {
+            _controller.BeginPauseKeyCapture();
+        }
     }
 
     private void UpdateTabs()
@@ -612,8 +683,8 @@ public partial class MainWindow : Window
                 Tag = info.Control,
                 VerticalAlignment = VerticalAlignment.Center,
                 ToolTip = capturing
-                    ? $"Waiting for a key for {info.Label}. Press Esc, F8, or click Cancel to leave the current binding unchanged."
-                    : $"Click to rebind {info.Label}. Current key: {keyName}. Mapping pauses while you capture; the next key is assigned and saved immediately. If that key already belongs to another control, the bindings swap. Esc or F8 cancels.",
+                    ? $"Waiting for a key for {info.Label}. Press Esc or click Cancel to leave the current binding unchanged."
+                    : $"Click to rebind {info.Label}. Current key: {keyName}. Mapping pauses while you capture; the next key is assigned and saved immediately. If that key already belongs to another control, the bindings swap. The pause key cannot be assigned here. Esc or Cancel keeps the current binding.",
             };
             if (capturing)
             {
@@ -691,7 +762,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_controller.CaptureControl.HasValue)
+        if (_controller.IsCapturing)
         {
             _controller.CancelCapture();
         }
@@ -873,7 +944,7 @@ public partial class MainWindow : Window
             openItem.Click += (_, _) => Dispatcher.BeginInvoke(new Action(RestoreFromTray));
             _trayMenu.Items.Add(openItem);
 
-            _trayToggleItem = new Forms.ToolStripMenuItem("Start mapping (F8)");
+            _trayToggleItem = new Forms.ToolStripMenuItem($"Start mapping ({_controller.Data.PauseHotkey.Name})");
             _trayToggleItem.Click += (_, _) => Dispatcher.BeginInvoke(new Action(() => _controller.ToggleMapping()));
             _trayMenu.Items.Add(_trayToggleItem);
             _trayMenu.Items.Add(new Forms.ToolStripSeparator());
@@ -899,19 +970,22 @@ public partial class MainWindow : Window
             return;
         }
 
-        _trayIcon.Text = _controller.CaptureControl.HasValue
-            ? "KeyGrip — Binding a key"
-            : _controller.IsRunning
-                ? "KeyGrip — Mapping live"
-                : _controller.IsMappingOn
-                    ? "KeyGrip — Starting controller"
-                    : "KeyGrip — Paused";
+        _trayIcon.Text = _controller.IsCapturingPauseKey
+            ? "KeyGrip — Choosing pause key"
+            : _controller.CaptureControl.HasValue
+                ? "KeyGrip — Binding a key"
+                : _controller.IsRunning
+                    ? "KeyGrip — Mapping live"
+                    : _controller.IsMappingOn
+                        ? "KeyGrip — Starting controller"
+                        : "KeyGrip — Paused";
 
         if (_trayToggleItem is not null)
         {
+            string pauseKey = _controller.Data.PauseHotkey.Name;
             _trayToggleItem.Text = _controller.IsMappingOn
-                ? "Pause mapping (F8)"
-                : "Start mapping (F8)";
+                ? $"Pause mapping ({pauseKey})"
+                : $"Start mapping ({pauseKey})";
             _trayToggleItem.Enabled = !_controller.IsCapturing;
         }
     }

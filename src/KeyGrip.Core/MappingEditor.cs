@@ -19,9 +19,10 @@ public static class MappingEditor
     public static RebindResult Rebind(
         IDictionary<PadControl, KeyBinding> bindings,
         PadControl target,
-        KeyBinding newBinding)
+        KeyBinding newBinding,
+        KeyId? forbiddenKey = null)
     {
-        if (KeyNames.IsReserved(newBinding))
+        if (KeyNames.IsEscape(newBinding) || (forbiddenKey.HasValue && newBinding.Id == forbiddenKey.Value))
         {
             return new RebindResult(RebindOutcome.Reserved, null);
         }

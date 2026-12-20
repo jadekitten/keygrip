@@ -65,13 +65,15 @@ public sealed class AppController : IDisposable
 
     public PadControl? CaptureControl { get; private set; }
 
+    public bool IsCapturingPauseKey { get; private set; }
+
     public string? OutputError { get; private set; }
 
     public string? HookError { get; private set; }
 
     public bool IsRunning => IsMappingOn && Output.IsConnected;
 
-    public bool IsCapturing => CaptureControl.HasValue;
+    public bool IsCapturing => CaptureControl.HasValue || IsCapturingPauseKey;
 
     public bool CanCreateProfile => Data.Profiles.Count < ProfileNormalizer.MaxProfiles;
 
@@ -115,7 +117,7 @@ public sealed class AppController : IDisposable
 
     public void ToggleMapping()
     {
-        if (CaptureControl.HasValue)
+        if (IsCapturing)
         {
             EndCapture(notify: true);
             return;
@@ -126,7 +128,7 @@ public sealed class AppController : IDisposable
 
     /// <summary>
     /// Test transport entry point. It calls the same handler as the global hook, so an
-    /// end-to-end harness can exercise F8, suppression and mapping without synthetic OS input.
+    /// end-to-end harness can exercise the pause key, suppression and mapping without synthetic OS input.
     /// </summary>
     internal bool ProcessSimulatedKey(KeyEvent keyEvent) => HandleHookKey(keyEvent);
 
@@ -152,7 +154,7 @@ public sealed class AppController : IDisposable
             _lastQueuedFrame = PadFrame.Neutral;
             Output.RequestConnect();
             Output.RequestFrame(PadFrame.Neutral);
-            EmitNotice("Mapping on. Press F8 to pause.");
+            EmitNotice($"Mapping on. Press {Data.PauseHotkey.Name} to pause.");
         }
         else
         {
@@ -175,6 +177,21 @@ public sealed class AppController : IDisposable
         }
 
         CaptureControl = control;
+        IsCapturingPauseKey = false;
+        ResetEngineAndQueueNeutral();
+        BindingsChanged?.Invoke();
+        StateChanged?.Invoke();
+    }
+
+    public void BeginPauseKeyCapture()
+    {
+        if (_disposed || _keyboardSuspendCount > 0)
+        {
+            return;
+        }
+
+        CaptureControl = null;
+        IsCapturingPauseKey = true;
         ResetEngineAndQueueNeutral();
         BindingsChanged?.Invoke();
         StateChanged?.Invoke();
@@ -182,7 +199,7 @@ public sealed class AppController : IDisposable
 
     public void CancelCapture()
     {
-        if (CaptureControl.HasValue)
+        if (IsCapturing)
         {
             EndCapture(notify: true);
         }
@@ -288,9 +305,21 @@ public sealed class AppController : IDisposable
 
         EndCapture(notify: false);
         var profile = SelectedProfile;
-        profile.Bindings = new Dictionary<PadControl, KeyBinding>(DefaultMappings.CreateBindings());
+        var oldPauseKey = Data.PauseHotkey;
+        var defaults = new Dictionary<PadControl, KeyBinding>(DefaultMappings.CreateBindings());
+        bool pauseKeyConflicts = defaults.Values.Any(binding => binding.Id == oldPauseKey.Id);
+        if (pauseKeyConflicts)
+        {
+            // Reset can reintroduce a default key that the user had chosen as pause.
+            // Move pause back to its default before reloading the engine or saving.
+            Data.PauseHotkey = DefaultMappings.CreatePauseHotkey();
+        }
+
+        profile.Bindings = defaults;
         ApplySelectedProfile();
-        EmitNotice($"\"{profile.Name}\" was reset to the default bindings.");
+        EmitNotice(pauseKeyConflicts
+            ? $"\"{profile.Name}\" was reset to the default bindings. The pause key returned to {Data.PauseHotkey.Name} because {oldPauseKey.Name} is used by the default layout."
+            : $"\"{profile.Name}\" was reset to the default bindings.");
     }
 
     public void SaveNow()
@@ -364,36 +393,33 @@ public sealed class AppController : IDisposable
             return false;
         }
 
-        if (CaptureControl is PadControl target)
+        if (IsCapturing)
         {
-            if (!keyEvent.IsKeyDown)
+            if (!keyEvent.IsKeyDown || keyEvent.IsRepeat)
             {
                 return true;
             }
 
-            if (keyEvent.IsRepeat)
-            {
-                return true;
-            }
-
-            if (keyEvent.VirtualKey == KeyNames.EscapeVirtualKey)
+            if (KeyNames.IsEscape(keyEvent))
             {
                 EndCapture(notify: true);
                 return true;
             }
 
-            if (keyEvent.VirtualKey == KeyNames.F8VirtualKey || keyEvent.ScanCode == 0x42)
+            var capturedBinding = KeyBinding.FromKeyEvent(keyEvent);
+            if (IsCapturingPauseKey)
             {
-                EndCapture(notify: false);
-                EmitNotice("Capture cancelled. F8 is reserved for start / pause.");
-                return true;
+                CompletePauseKeyCapture(capturedBinding);
+            }
+            else if (CaptureControl is PadControl target)
+            {
+                CompleteCapture(target, capturedBinding);
             }
 
-            CompleteCapture(target, KeyBinding.FromKeyEvent(keyEvent));
             return true;
         }
 
-        if (keyEvent.VirtualKey == KeyNames.F8VirtualKey || keyEvent.ScanCode == 0x42)
+        if (keyEvent.Id == Data.PauseHotkey.Id)
         {
             if (keyEvent.IsKeyDown && !keyEvent.IsRepeat)
             {
@@ -418,10 +444,17 @@ public sealed class AppController : IDisposable
 
     private void CompleteCapture(PadControl target, KeyBinding newBinding)
     {
-        var result = MappingEditor.Rebind(SelectedProfile.Bindings, target, newBinding);
+        if (newBinding.Id == Data.PauseHotkey.Id)
+        {
+            EmitNotice(
+                $"{newBinding.Name} is currently your pause key. Choose another key, or change the pause key first.");
+            return;
+        }
+
+        var result = MappingEditor.Rebind(SelectedProfile.Bindings, target, newBinding, Data.PauseHotkey.Id);
         if (result.Outcome == RebindOutcome.Reserved)
         {
-            EmitNotice("F8 is reserved for start / pause. Choose another key.");
+            EmitNotice($"{newBinding.Name} cannot be used for {PadControls.Get(target).Label}. Choose another key.");
             return;
         }
 
@@ -447,14 +480,51 @@ public sealed class AppController : IDisposable
         }
     }
 
+    private void CompletePauseKeyCapture(KeyBinding newBinding)
+    {
+        foreach (var profile in Data.Profiles)
+        {
+            foreach (var pair in profile.Bindings)
+            {
+                if (pair.Value.Id == newBinding.Id)
+                {
+                    EmitNotice(
+                        $"{newBinding.Name} is used by {PadControls.Get(pair.Key).Label} in profile \"{profile.Name}\". " +
+                        "Choose another key, or rebind that control first.");
+                    return;
+                }
+            }
+        }
+
+        if (newBinding.Id == Data.PauseHotkey.Id)
+        {
+            IsCapturingPauseKey = false;
+            ResetEngineForResume();
+            StateChanged?.Invoke();
+            BindingsChanged?.Invoke();
+            EmitNotice($"Pause key is still {Data.PauseHotkey.Name}.");
+            return;
+        }
+
+        var oldPauseKey = Data.PauseHotkey;
+        Data.PauseHotkey = newBinding;
+        IsCapturingPauseKey = false;
+        ResetEngineForResume();
+        SaveNow();
+        StateChanged?.Invoke();
+        BindingsChanged?.Invoke();
+        EmitNotice($"Pause key → {newBinding.Name}. {oldPauseKey.Name} is now free for controller bindings.");
+    }
+
     private void EndCapture(bool notify)
     {
-        if (!CaptureControl.HasValue)
+        if (!IsCapturing)
         {
             return;
         }
 
         CaptureControl = null;
+        IsCapturingPauseKey = false;
         ResetEngineForResume();
         StateChanged?.Invoke();
         BindingsChanged?.Invoke();
@@ -500,7 +570,7 @@ public sealed class AppController : IDisposable
 
     private void OnTick(object? sender, EventArgs e)
     {
-        if (_disposed || !IsMappingOn || CaptureControl.HasValue || _keyboardSuspendCount > 0)
+        if (_disposed || !IsMappingOn || IsCapturing || _keyboardSuspendCount > 0)
         {
             return;
         }

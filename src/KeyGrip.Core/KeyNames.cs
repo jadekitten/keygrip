@@ -6,8 +6,9 @@ namespace KeyGrip.Core;
 public static class KeyNames
 {
     public const int F8VirtualKey = 0x77;
+    public const int F8ScanCode = 0x42;
     public const int EscapeVirtualKey = 0x1B;
-    private const int F8ScanCode = 0x42;
+    public const int EscapeScanCode = 0x01;
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetKeyNameTextW(int lParam, StringBuilder lpString, int cchMaxCount);
@@ -51,9 +52,9 @@ public static class KeyNames
         return "Unnamed key";
     }
 
-    public static bool IsReservedForCapture(in KeyEvent keyEvent) =>
-        keyEvent.VirtualKey == F8VirtualKey || keyEvent.ScanCode == F8ScanCode;
+    public static bool IsEscape(in KeyEvent keyEvent) =>
+        keyEvent.VirtualKey == EscapeVirtualKey || keyEvent.ScanCode == EscapeScanCode;
 
-    public static bool IsReserved(KeyBinding binding) =>
-        binding.VirtualKey == F8VirtualKey || binding.ScanCode == F8ScanCode;
+    public static bool IsEscape(KeyBinding binding) =>
+        binding.VirtualKey == EscapeVirtualKey || binding.ScanCode == EscapeScanCode;
 }

@@ -15,6 +15,7 @@ public static class ProfileNormalizer
     {
         data.Version = MappingData.CurrentVersion;
         data.StickResponseMs = Math.Clamp(data.StickResponseMs, 0, DefaultMappings.MaxStickResponseMs);
+        data.PauseHotkey = NormalizePauseHotkey(data.PauseHotkey);
         data.Profiles ??= [];
 
         if (data.Profiles.Count > MaxProfiles)
@@ -49,7 +50,7 @@ public static class ProfileNormalizer
             }
 
             profile.Name = name;
-            profile.Bindings = NormalizeBindings(profile.Bindings);
+            profile.Bindings = NormalizeBindings(profile.Bindings, forbiddenKeyId: null);
             validProfiles.Add(profile);
         }
 
@@ -62,6 +63,18 @@ public static class ProfileNormalizer
         if (!data.Profiles.Any(profile => profile.Id == data.SelectedProfileId))
         {
             data.SelectedProfileId = data.Profiles[0].Id;
+        }
+
+        // The pause key is global. If a loaded file gives it to a control as well, keep it
+        // safe by restoring the default pause key and releasing collisions with F8.
+        if (data.Profiles.Any(profile =>
+                profile.Bindings.Values.Any(binding => binding.Id == data.PauseHotkey.Id)))
+        {
+            data.PauseHotkey = DefaultMappings.CreatePauseHotkey();
+            foreach (var profile in data.Profiles)
+            {
+                profile.Bindings = NormalizeBindings(profile.Bindings, data.PauseHotkey.Id);
+            }
         }
     }
 
@@ -79,7 +92,8 @@ public static class ProfileNormalizer
     }
 
     private static Dictionary<PadControl, KeyBinding> NormalizeBindings(
-        IReadOnlyDictionary<PadControl, KeyBinding>? existing)
+        IReadOnlyDictionary<PadControl, KeyBinding>? existing,
+        KeyId? forbiddenKeyId)
     {
         var defaults = DefaultMappings.CreateBindings();
         var result = new Dictionary<PadControl, KeyBinding>();
@@ -89,7 +103,7 @@ public static class ProfileNormalizer
         {
             if (existing is not null
                 && existing.TryGetValue(info.Control, out var candidate)
-                && IsUsable(candidate, used))
+                && IsUsable(candidate, used, forbiddenKeyId))
             {
                 var name = string.IsNullOrWhiteSpace(candidate.Name)
                     ? KeyNames.GetDisplayName(candidate.ScanCode, candidate.Extended, candidate.VirtualKey)
@@ -100,11 +114,11 @@ public static class ProfileNormalizer
             }
 
             var fallback = defaults[info.Control];
-            if (!IsUsable(fallback, used))
+            if (!IsUsable(fallback, used, forbiddenKeyId))
             {
                 // There are 24 defaults and 24 controls, so this only guards against
                 // unexpected future changes to the default layout.
-                fallback = defaults.Values.First(candidate => IsUsable(candidate, used));
+                fallback = defaults.Values.First(candidate => IsUsable(candidate, used, forbiddenKeyId));
             }
 
             result[info.Control] = fallback with { };
@@ -114,11 +128,29 @@ public static class ProfileNormalizer
         return result;
     }
 
-    private static bool IsUsable(KeyBinding binding, HashSet<KeyId> used) =>
+    private static KeyBinding NormalizePauseHotkey(KeyBinding? candidate)
+    {
+        var fallback = DefaultMappings.CreatePauseHotkey();
+        if (candidate is null
+            || candidate.VirtualKey is < 1 or >= 0x100
+            || candidate.ScanCode is < 0 or > 0xFF
+            || KeyNames.IsEscape(candidate))
+        {
+            return fallback;
+        }
+
+        var name = string.IsNullOrWhiteSpace(candidate.Name)
+            ? KeyNames.GetDisplayName(candidate.ScanCode, candidate.Extended, candidate.VirtualKey)
+            : candidate.Name.Trim();
+        return candidate with { Name = name };
+    }
+
+    private static bool IsUsable(KeyBinding? binding, HashSet<KeyId> used, KeyId? forbiddenKeyId) =>
         binding is not null
         && binding.VirtualKey is > 0 and < 0x100
         && binding.ScanCode is >= 0 and <= 0xFF
-        && !KeyNames.IsReserved(binding)
+        && !KeyNames.IsEscape(binding)
+        && (!forbiddenKeyId.HasValue || binding.Id != forbiddenKeyId.Value)
         && !used.Contains(binding.Id);
 }
 

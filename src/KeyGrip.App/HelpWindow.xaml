@@ -127,9 +127,10 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Border Width="32" Height="27" Background="{StaticResource AccentBrush}"
+                                <Border x:Name="HelpPauseKeyBadge" MinWidth="32" Height="27"
+                                        Background="{StaticResource AccentBrush}" Padding="6,0"
                                         CornerRadius="7" VerticalAlignment="Top">
-                                    <TextBlock Text="F8" FontFamily="Bahnschrift" FontWeight="Bold"
+                                    <TextBlock x:Name="HelpPauseKeyText" Text="F8" FontFamily="Bahnschrift" FontWeight="Bold"
                                                FontSize="11.5" Foreground="{StaticResource AccentInkBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>

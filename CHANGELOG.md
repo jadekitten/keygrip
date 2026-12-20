@@ -2,6 +2,25 @@
 
 All notable changes to KeyGrip are recorded here. Releases use [semantic versioning](https://semver.org/).
 
+## [1.2.0] — 2026-12-20
+
+### Added
+
+- **User-definable pause key.** The global start/pause key defaults to **F8** and can now be changed from the main window's **PAUSE KEY** card. Click **Change** (or the current keycap), press a new key, and it is saved immediately.
+- Pause-key capture is conflict-safe across every profile: a key already used by a controller binding is refused and capture waits for another key. **Esc** or **Cancel** keeps the existing pause key; choosing the current key again leaves it unchanged.
+- Moving the pause key frees the old key for controller bindings. For example, with `P` as the pause key, `F8` can be assigned to a controller control normally.
+- Help Center coverage for choosing and using a custom pause key, including a new **Choose your own pause key** section, updated shortcut tables, tooltips, troubleshooting, and an at-a-glance current pause key in the Help footer.
+- Copy diagnostics now includes the current pause key name.
+- Pause-key tests at the engine/editor, normalizer, profile-store, Help-content, and full-app E2E layers, including live pause capture, collision refusal, freeing F8, pausing with P, resuming with P, and restoring defaults.
+- Profile format version **2** adds the persisted `PauseHotkey` field. Version 1 files from KeyGrip 1.0–1.1 migrate automatically and receive the default F8 pause key. A hand-edited file that gives the pause key to a control is repaired to safe defaults (pause restored to F8, F8 freed in bindings).
+
+### Changed
+
+- Key capture is cancelled with **Esc** or **Cancel** (including the banner button and clicking the active keycap); F8 is no longer a hard-coded cancel key. When F8 is still the current pause key, trying to bind it to a control is explained rather than silently ending capture.
+- The sidebar safety card is now a **PAUSE KEY** control showing the current key and a **Change** button. The card remains clickable for the related virtual-pad help topic.
+- Status pill, capture banner, toggle-button, tray, and binding tooltips refer to the current pause key instead of hard-coded F8.
+- Version bumped to **1.2.0**; sidebar footer is **v1.2**.
+
 ## [1.1.0] — 2026-12-20
 
 ### Added
@@ -47,4 +66,5 @@ All notable changes to KeyGrip are recorded here. Releases use [semantic version
 - Handler-level test input socket, real ViGEm/XInput integration tests, app E2E, real focused-input live test, and screenshot automation.
 - Portable self-contained single-file Windows x64 build and release zip.
 
+[1.2.0]: https://github.com/jadekitten/keygrip/releases/tag/v1.2.0
 [1.1.0]: https://github.com/jadekitten/keygrip/releases/tag/v1.1.0

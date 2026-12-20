@@ -8,6 +8,9 @@ public static class DefaultMappings
     private static KeyBinding Key(int virtualKey, int scanCode, string name, bool extended = false) =>
         new() { VirtualKey = virtualKey, ScanCode = scanCode, Extended = extended, Name = name };
 
+    /// <summary>The default global start/pause key. Users can replace it in the app.</summary>
+    public static KeyBinding CreatePauseHotkey() => Key(KeyNames.F8VirtualKey, KeyNames.F8ScanCode, "F8");
+
     /// <summary>A complete, practical starter layout for keyboard-only play.</summary>
     public static IReadOnlyDictionary<PadControl, KeyBinding> CreateBindings() =>
         new Dictionary<PadControl, KeyBinding>
