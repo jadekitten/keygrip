@@ -59,7 +59,7 @@
                                    Foreground="{StaticResource MutedBrush}" Margin="1,-2,0,0" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,2,0,0" Background="Transparent"
-                                ToolTip="KeyGrip is an Able-Ware product: accessible software. See Help → About and license.">
+                                ToolTip="KeyGrip is an Able-Ware product: accessible software. Website: able-ware.com. See Help → About and license.">
                         <Border Width="1" Height="26" Background="{StaticResource BorderBrush}" Margin="0,0,14,0" />
                         <Image Source="Assets/able-ware-mark-64.png" Width="18" Height="18"
                                RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Able-Ware logo" />

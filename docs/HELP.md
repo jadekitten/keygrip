@@ -502,4 +502,4 @@ Third-party components retain their own licenses:
 
 Full copyright and license texts are in [../THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md). KeyGrip is an independent project and is not affiliated with Microsoft or Nefarius Software Solutions.
 
-KeyGrip is an **Able-Ware** product, a line of accessible software for Windows. Its sister app [TurboKey](https://github.com/jadekitten/TurboKey) adds autofire/turbo to any key, mouse button or controller button.
+KeyGrip is an **Able-Ware** product, a line of accessible software for Windows ([able-ware.com](https://able-ware.com)). Its sister app [TurboKey](https://github.com/jadekitten/TurboKey) adds autofire/turbo to any key, mouse button or controller button.

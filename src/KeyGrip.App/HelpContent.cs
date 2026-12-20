@@ -360,7 +360,7 @@ internal static class HelpContent
                     "**ViGEmBus driver** — BSD 3-Clause license; required separately and not bundled or installed by KeyGrip."),
                 P("Copyright and license texts for those components are collected in `THIRD-PARTY-NOTICES.md` in the release zip. KeyGrip is an independent project and is not affiliated with Microsoft or Nefarius Software Solutions."),
                 H("Able-Ware"),
-                P("KeyGrip is an **Able-Ware** product — a line of accessible software for Windows. Its sister app **TurboKey** adds autofire/turbo to any key, mouse button or controller button: `github.com/jadekitten/TurboKey`."),
+                P("KeyGrip is an **Able-Ware** product — a line of accessible software for Windows. Its sister app **TurboKey** adds autofire/turbo to any key, mouse button or controller button: `github.com/jadekitten/TurboKey`. Both are on the Able-Ware website: `able-ware.com`."),
                 H("Project links"),
                 Bullets(
                     "Source, issues, and new releases: `github.com/jadekitten/keygrip`.",
@@ -369,7 +369,7 @@ internal static class HelpContent
                 Tip("Diagnostics", "**Copy diagnostics** in this window's footer copies the app version, pause key, driver presence, hook status, mapping state, profile count, selected profile name, and settings file path to the clipboard. It never copies bindings, keys you pressed, or typed content."),
             ],
             ["overview", "driver", "troubleshooting"],
-            ["about", "version", "license", "licence", "gpl", "copyright", "credits", "source", "github", "mit", "bsd", "able-ware", "turbokey"]),
+            ["about", "version", "license", "licence", "gpl", "copyright", "credits", "source", "github", "mit", "bsd", "able-ware", "turbokey", "website"]),
     ];
 
     public static HelpTopic? Find(string? id) =>

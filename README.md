@@ -1,8 +1,8 @@
 <p>
-  <picture>
+  <a href="https://able-ware.com"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/able-ware-logo-dark.svg">
     <img src="docs/brand/able-ware-logo.svg" alt="Able-Ware" height="56">
-  </picture>
+  </picture></a>
 </p>
 
 # KeyGrip
@@ -191,4 +191,4 @@ More reading: [full illustrated user guide](docs/HELP.md) · [changelog](CHANGEL
 
 KeyGrip's own source code is free software licensed under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only). You may redistribute it and/or modify it under those terms; there is no warranty. Its controller output uses [Nefarius.ViGEm.Client](https://github.com/ViGEm/ViGEm.NET) and requires the [ViGEmBus](https://github.com/ViGEm/ViGEmBus) driver; those third-party components remain under their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). KeyGrip is an independent project and is not affiliated with Microsoft or Nefarius Software Solutions.
 
-**An Able-Ware product.** KeyGrip is part of Able-Ware, a line of accessible software for Windows. Also from Able-Ware: [TurboKey](https://github.com/jadekitten/TurboKey), autofire/turbo for any key, mouse button or controller button. The Able-Ware logo and brand files are in [docs/brand](docs/brand); the wheelchair figure is the International Symbol of Access, redrawn for this logo.
+**An Able-Ware product.** KeyGrip is part of Able-Ware, a line of accessible software for Windows ([able-ware.com](https://able-ware.com)). Also from Able-Ware: [TurboKey](https://github.com/jadekitten/TurboKey), autofire/turbo for any key, mouse button or controller button. The Able-Ware logo and brand files are in [docs/brand](docs/brand); the wheelchair figure is the International Symbol of Access, redrawn for this logo.
