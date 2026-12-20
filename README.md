@@ -11,7 +11,7 @@
 
 KeyGrip is a small Windows desktop app for playing controller-based games with a keyboard. Every control on a virtual Xbox 360 pad is bound to a key you choose. While mapping is live, mapped keys are sent to the virtual pad and swallowed so they do not type into your game; every other key passes straight through.
 
-Source code and issues: [github.com/jadekitten/keygrip](https://github.com/jadekitten/keygrip)
+Source code and issues: [github.com/jadekitten/keygrip](https://github.com/jadekitten/keygrip) · Questions and help: [support@able-ware.com](mailto:support@able-ware.com)
 
 ![KeyGrip with live inputs on the controller preview](docs/screenshot.png)
 
@@ -167,6 +167,8 @@ The **pause key** and **Stick response** are global settings (not stored per pro
 | A new pause key was refused | That key is used by a controller binding in at least one profile. Rebind that control in every profile that uses it, or choose another pause key. |
 | **“Keyboard capture unavailable”** banner | Another security product may be blocking global keyboard hooks. Close conflicting keyboard-macro or anti-cheat tools and restart KeyGrip. |
 | Profiles could not be read | KeyGrip tells you where it saved the backup. Close KeyGrip, restore that backup over `profiles.json`, and reopen. |
+
+**Still stuck?** Click **Copy diagnostics** in the Help window and email it to [support@able-ware.com](mailto:support@able-ware.com) with the game name and what happened, or [open an issue](https://github.com/jadekitten/keygrip/issues).
 
 ## Build from source
 

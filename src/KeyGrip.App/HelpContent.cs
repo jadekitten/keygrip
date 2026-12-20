@@ -338,10 +338,10 @@ internal static class HelpContent
                     "**The footer says ViGEmBus not detected after installing** — press your pause key once or restart KeyGrip so the sidebar status refreshes."),
                 Note("About elevated games", "Windows blocks a normal keyboard hook from seeing keys aimed at an elevated game. Relaunching the game normally is safer than elevating KeyGrip. Only run KeyGrip as administrator with games you trust."),
                 H("Still stuck?"),
-                P("Use **Copy diagnostics** at the bottom of this Help window. It copies KeyGrip's version, driver and hook status, mapping state, profile count, and selected profile name to the clipboard — never your bindings or typed text. Include the game name and the steps that led to the problem when asking for help."),
+                P("Use **Copy diagnostics** at the bottom of this Help window. It copies KeyGrip's version, driver and hook status, mapping state, profile count, and selected profile name to the clipboard — never your bindings or typed text. Include the game name and the steps that led to the problem when asking for help: email **support@able-ware.com**, or open an issue at `github.com/jadekitten/keygrip/issues`."),
             ],
             ["driver", "virtual-pad", "profiles", "about"],
-            ["fix", "problem", "not working", "nothing", "stuck", "error", "help", "troubleshoot", "diagnostics", "admin"]),
+            ["fix", "problem", "not working", "nothing", "stuck", "error", "help", "troubleshoot", "diagnostics", "admin", "support", "email", "contact"]),
 
         new HelpTopic(
             "about",
@@ -363,13 +363,14 @@ internal static class HelpContent
                 P("KeyGrip is an **Able-Ware** product — a line of accessible software for Windows. Its sister app **TurboKey** adds autofire/turbo to any key, mouse button or controller button: `github.com/jadekitten/TurboKey`. Both are on the Able-Ware website: `able-ware.com`."),
                 H("Project links"),
                 Bullets(
+                    "Questions and support: **support@able-ware.com**.",
                     "Source, issues, and new releases: `github.com/jadekitten/keygrip`.",
                     "ViGEmBus releases: `github.com/ViGEm/ViGEmBus/releases`.",
                     "The complete illustrated user guide is in `docs/HELP.md`; development and test details are in `docs/DEVELOPMENT.md`."),
                 Tip("Diagnostics", "**Copy diagnostics** in this window's footer copies the app version, pause key, driver presence, hook status, mapping state, profile count, selected profile name, and settings file path to the clipboard. It never copies bindings, keys you pressed, or typed content."),
             ],
             ["overview", "driver", "troubleshooting"],
-            ["about", "version", "license", "licence", "gpl", "copyright", "credits", "source", "github", "mit", "bsd", "able-ware", "turbokey", "website"]),
+            ["about", "version", "license", "licence", "gpl", "copyright", "credits", "source", "github", "mit", "bsd", "able-ware", "turbokey", "website", "support", "email", "contact"]),
     ];
 
     public static HelpTopic? Find(string? id) =>
