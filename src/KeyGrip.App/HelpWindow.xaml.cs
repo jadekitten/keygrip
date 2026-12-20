@@ -54,7 +54,7 @@ public partial class HelpWindow : Window
 
         _currentTopic = HelpContent.Find(initialTopicId) ?? HelpContent.Topics[0];
         _currentTopicId = _currentTopic.Id;
-        HelpFooterMeta.Text = $"KeyGrip {AppVersion} · GPL-3.0-only · offline help";
+        HelpFooterMeta.Text = $"KeyGrip {AppVersion} · an Able-Ware product · GPL-3.0-only · offline help";
         HelpPauseKeyText.Text = _controller.Data.PauseHotkey.Name;
         HelpPauseKeyBadge.ToolTip = $"{_controller.Data.PauseHotkey.Name} is your current pause key. Press it in KeyGrip to start or pause mapping.";
 
