@@ -10,7 +10,8 @@
         Icon="Assets/AppIcon.ico"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Display">
+        TextOptions.TextFormattingMode="Display"
+        PreviewKeyDown="MainWindow_PreviewKeyDown">
     <Grid x:Name="RootGrid" ClipToBounds="True" Background="{StaticResource BgBrush}">
         <!-- Quiet ambient glow in the top-left keeps the large dark canvas from feeling flat. -->
         <Canvas IsHitTestVisible="False" ClipToBounds="True">
@@ -60,9 +61,12 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderSoftBrush}"
-                            BorderThickness="1" CornerRadius="18" Padding="13,8" Margin="0,0,12,0"
-                            VerticalAlignment="Center">
+                    <Border x:Name="StatusPill" Background="{StaticResource PanelBrush}"
+                            BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                            CornerRadius="18" Padding="13,8" Margin="0,0,10,0"
+                            VerticalAlignment="Center"
+                            ToolTipService.InitialShowDelay="280" ToolTipService.ShowDuration="30000"
+                            ToolTip="Paused means every key passes through. Press F8 or Start mapping to go live.">
                         <StackPanel Orientation="Horizontal">
                             <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource DimBrush}"
                                      VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -70,6 +74,18 @@
                                        Foreground="{StaticResource TextBrush}" />
                         </StackPanel>
                     </Border>
+                    <Button x:Name="HelpButton" Style="{StaticResource GhostButtonStyle}"
+                            Height="36" Padding="12,0" Margin="0,0,12,0" Tag="overview"
+                            Click="HelpLink_Click" AutomationProperties.Name="Open Help Center"
+                            ToolTip="Open the Help Center (F1 while KeyGrip is focused). Help pauses captured input and lets every key through until you close it.">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="?" FontFamily="Bahnschrift" FontWeight="Bold" FontSize="13"
+                                       Foreground="{StaticResource AccentBrush}" Margin="0,0,6,0"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="Help" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="ToggleMappingButton" Style="{StaticResource PrimaryButtonStyle}"
                             Width="178" Height="42" Click="ToggleMappingButton_Click"
                             ToolTip="Start or pause mapping (F8)">
@@ -103,9 +119,16 @@
                         <TextBlock x:Name="ErrorText" Text="" FontSize="11.5"
                                    Foreground="#D4B5AF" TextWrapping="Wrap" Margin="0,2,0,0" />
                     </StackPanel>
-                    <Button x:Name="OpenDriverButton" Grid.Column="2" Content="Open ViGEmBus releases"
-                            Style="{StaticResource GhostButtonStyle}" VerticalAlignment="Center"
-                            Click="OpenDriverButton_Click" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="ErrorHelpButton" Content="?" Tag="troubleshooting"
+                                Style="{StaticResource HelpIconButtonStyle}" VerticalAlignment="Center"
+                                Click="HelpLink_Click"
+                                ToolTip="Open help: Troubleshooting" />
+                        <Button x:Name="OpenDriverButton" Content="Open ViGEmBus releases"
+                                Style="{StaticResource GhostButtonStyle}" VerticalAlignment="Center"
+                                Margin="7,0,0,0" Click="OpenDriverButton_Click"
+                                ToolTip="Open the official ViGEmBus releases page in your browser. Only download the driver from the ViGEmBus project." />
+                    </StackPanel>
                 </Grid>
             </Border>
 
@@ -135,11 +158,17 @@
                             <Grid>
                                 <TextBlock Text="PROFILES" FontSize="10.5" FontWeight="Bold"
                                            Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
-                                <Border HorizontalAlignment="Right" Background="{StaticResource CardBrush}"
-                                        CornerRadius="8" Padding="7,2">
-                                    <TextBlock x:Name="ProfilesCountText" Text="1" FontFamily="Bahnschrift"
-                                               FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
-                                </Border>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button x:Name="ProfilesHelpButton" Content="?" Tag="profiles"
+                                            Style="{StaticResource HelpIconButtonStyle}" Margin="0,0,4,0"
+                                            Click="HelpLink_Click"
+                                            ToolTip="Open help: Profiles &amp; automatic saving" />
+                                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="7,2"
+                                            VerticalAlignment="Center">
+                                        <TextBlock x:Name="ProfilesCountText" Text="1" FontFamily="Bahnschrift"
+                                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
+                                    </Border>
+                                </StackPanel>
                             </Grid>
                             <TextBlock Text="Each profile remembers its own keyboard bindings."
                                        FontSize="11" Foreground="{StaticResource MutedBrush}"
@@ -157,17 +186,19 @@
                             <UniformGrid Columns="2">
                                 <Button x:Name="NewProfileButton" Content="+ New" Style="{StaticResource GhostButtonStyle}"
                                         Height="28" Margin="0,0,3,5" Click="NewProfileButton_Click"
-                                        ToolTip="New profile using the current bindings" />
+                                        ToolTip="Create a new profile from the current bindings and select it. Names are automatic (Profile, Profile 2, …)." />
                                 <Button x:Name="DuplicateProfileButton" Content="Duplicate"
                                         Style="{StaticResource GhostButtonStyle}" Height="28" Margin="3,0,0,5"
-                                        Click="DuplicateProfileButton_Click" ToolTip="Make a copy of this profile" />
+                                        Click="DuplicateProfileButton_Click"
+                                        ToolTip="Make an independent copy of this profile. Editing one copy never edits the other." />
                                 <Button x:Name="ResetProfileButton" Content="Reset"
                                         Style="{StaticResource GhostButtonStyle}" Height="28" Margin="0,0,3,0"
                                         Click="ResetProfileButton_Click"
-                                        ToolTip="Restore the default bindings in this profile" />
+                                        ToolTip="Restore KeyGrip's default bindings in this profile after confirmation. Other profiles are untouched." />
                                 <Button x:Name="DeleteProfileButton" Content="Delete"
                                         Style="{StaticResource DangerGhostButtonStyle}" Height="28" Margin="3,0,0,0"
-                                        Click="DeleteProfileButton_Click" ToolTip="Delete this profile" />
+                                        Click="DeleteProfileButton_Click"
+                                        ToolTip="Delete this profile after confirmation. The last remaining profile cannot be deleted." />
                             </UniformGrid>
                         </StackPanel>
                     </Border>
@@ -179,14 +210,22 @@
                             <Grid>
                                 <TextBlock Text="STICK RESPONSE" FontSize="10.5" FontWeight="Bold"
                                            Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
-                                <TextBlock x:Name="StickValueText" Text="55 ms" HorizontalAlignment="Right"
-                                           FontFamily="Bahnschrift" FontSize="13" FontWeight="SemiBold"
-                                           Foreground="{StaticResource AccentBrush}" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="StickValueText" Text="55 ms" VerticalAlignment="Center"
+                                               FontFamily="Bahnschrift" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource AccentBrush}" />
+                                    <Button x:Name="StickHelpButton" Content="?" Tag="stick-response"
+                                            Style="{StaticResource HelpIconButtonStyle}" Margin="5,0,0,0"
+                                            Click="HelpLink_Click"
+                                            ToolTip="Open help: Stick response &amp; analog feel" />
+                                </StackPanel>
                             </Grid>
                             <Slider x:Name="StickSlider" Style="{StaticResource KeyGripSliderStyle}"
                                     Minimum="0" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True"
                                     SmallChange="5" LargeChange="25" Margin="0,9,0,1"
                                     ValueChanged="StickSlider_ValueChanged"
+                                    ToolTipService.InitialShowDelay="280" ToolTipService.ShowDuration="30000"
+                                    ToolTip="Stick response: how quickly an analog stick reaches full tilt or returns to centre. 0 ms is instant; 200 ms is smooth. Default: 55 ms."
                                     AutomationProperties.Name="Stick response in milliseconds" />
                             <Grid>
                                 <TextBlock Text="Instant" FontSize="10" Foreground="{StaticResource DimBrush}" />
@@ -204,7 +243,10 @@
 
                     <StackPanel Grid.Row="3">
                         <Border Background="#14221B" BorderBrush="#2A4531" BorderThickness="1"
-                                CornerRadius="14" Padding="13,11">
+                                CornerRadius="14" Padding="13,11" Cursor="Hand"
+                                MouseLeftButtonUp="OpenSafetyHelp_MouseLeftButtonUp"
+                                ToolTipService.InitialShowDelay="280" ToolTipService.ShowDuration="30000"
+                                ToolTip="F8 starts or pauses mapping from any app, even while KeyGrip is minimized. Mapped keys are captured only while mapping is live. Click for the full virtual-pad and safety guide.">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -225,7 +267,10 @@
                             </Grid>
                         </Border>
 
-                        <Grid Margin="3,9,3,0">
+                        <Grid Margin="3,9,3,0" Background="Transparent" Cursor="Hand"
+                              MouseLeftButtonUp="OpenDriverHelp_MouseLeftButtonUp"
+                              ToolTipService.InitialShowDelay="280" ToolTipService.ShowDuration="30000"
+                              ToolTip="Virtual controller status. ViGEmBus ready means the driver was found. Click for driver setup and repair help.">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -237,7 +282,7 @@
                             <TextBlock x:Name="DriverStatusText" Grid.Column="1" Text="ViGEmBus ready"
                                        FontSize="10.5" Foreground="{StaticResource DimBrush}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Grid.Column="2" Text="v1.0" FontSize="10" Foreground="{StaticResource DimBrush}"
+                            <TextBlock Grid.Column="2" Text="v1.1" FontSize="10" Foreground="{StaticResource DimBrush}"
                                        Margin="8,0,0,0" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
@@ -254,20 +299,30 @@
                         </Grid.RowDefinitions>
 
                         <Grid>
-                            <TextBlock Text="LIVE PREVIEW" FontSize="10.5" FontWeight="Bold"
-                                       Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="LIVE PREVIEW" FontSize="10.5" FontWeight="Bold"
+                                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                <Button x:Name="PreviewHelpButton" Content="?" Tag="live-preview"
+                                        Style="{StaticResource HelpIconButtonStyle}" Margin="6,0,0,0"
+                                        Click="HelpLink_Click"
+                                        ToolTip="Open help: Live preview — what the button lights, stick movement and coloured dots mean" />
+                            </StackPanel>
                             <TextBlock x:Name="PreviewStateText" Text="Preview · not live"
                                        HorizontalAlignment="Right" FontSize="11.2" FontWeight="SemiBold"
                                        Foreground="{StaticResource DimBrush}" VerticalAlignment="Center" />
                         </Grid>
 
                         <Viewbox Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Stretch"
-                                 VerticalAlignment="Stretch" Margin="0,2,0,2">
+                                 VerticalAlignment="Stretch" Margin="0,2,0,2"
+                                 ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="30000"
+                                 ToolTip="Live controller preview. It mirrors the exact frames sent to the virtual Xbox 360 pad: pressed buttons and bumpers light, triggers glow, D-pad directions turn lime, and stick caps move with deflection. It is a readout, not an input surface.">
                             <controls:ControllerView x:Name="ControllerPreview" />
                         </Viewbox>
 
                         <Border Grid.Row="2" Background="{StaticResource CardBrush}" CornerRadius="11"
-                                Padding="12,9">
+                                Padding="12,9"
+                                ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="30000"
+                                ToolTip="State summary. Mapping live sends mapped keys to the pad and swallows them; unmapped keys always pass through. While paused, every key passes through.">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -297,11 +352,21 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <StackPanel>
-                            <TextBlock Text="Button bindings" FontSize="17.5" FontWeight="SemiBold" />
-                            <TextBlock Text="Click a keycap, then press the key you want to use."
-                                       FontSize="11.5" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
-                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Button bindings" FontSize="17.5" FontWeight="SemiBold" />
+                                <TextBlock Text="Click a keycap, then press the key you want to use."
+                                           FontSize="11.5" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <Button x:Name="BindingsHelpButton" Grid.Column="1" Content="?" Tag="bindings"
+                                    Style="{StaticResource HelpIconButtonStyle}" VerticalAlignment="Top"
+                                    Margin="0,4,0,0" Click="HelpLink_Click"
+                                    ToolTip="Open help: Keyboard bindings — capturing keys, swapping bindings and keyboard layouts" />
+                        </Grid>
 
                         <Grid Grid.Row="1" Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
@@ -311,13 +376,16 @@
                             </Grid.ColumnDefinitions>
                             <Button x:Name="ButtonsTab" Tag="Buttons" Content="Buttons"
                                     Style="{StaticResource TabButtonStyle}" Margin="0,0,3,0"
-                                    Click="CategoryTab_Click" />
+                                    Click="CategoryTab_Click"
+                                    ToolTip="Face buttons, bumpers, triggers, Back, Start and stick clicks. Tabs only filter the list; all 24 controls stay active." />
                             <Button x:Name="DPadTab" Grid.Column="1" Tag="DPad" Content="D-pad"
                                     Style="{StaticResource TabButtonStyle}" Margin="2,0,2,0"
-                                    Click="CategoryTab_Click" />
+                                    Click="CategoryTab_Click"
+                                    ToolTip="The four D-pad directions. Click the keycap beside a direction to change its key." />
                             <Button x:Name="SticksTab" Grid.Column="2" Tag="Sticks" Content="Sticks"
                                     Style="{StaticResource TabButtonStyle}" Margin="3,0,0,0"
-                                    Click="CategoryTab_Click" />
+                                    Click="CategoryTab_Click"
+                                    ToolTip="The eight analog-stick directions. A key press feeds a smoothed analog axis; holding adjacent directions gives a normalized diagonal." />
                         </Grid>
 
                         <Border x:Name="CaptureBanner" Grid.Row="2" Visibility="Collapsed"
@@ -353,7 +421,9 @@
 
                         <Border Grid.Row="4" Background="{StaticResource CardBrush}"
                                 BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
-                                CornerRadius="11" Padding="11,9" Margin="0,10,0,0">
+                                CornerRadius="11" Padding="11,9" Margin="0,10,0,0"
+                                ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="30000"
+                                ToolTip="Bindings stay unique inside a profile. If the new key already belongs to another control, the two bindings swap. Click the ? beside Button bindings for details.">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />

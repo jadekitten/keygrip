@@ -34,6 +34,11 @@ internal static class Program
                 return ScreenshotMode.Run(args);
             }
 
+            if (args[0] == "helpshot")
+            {
+                return HelpScreenshotMode.Run(args);
+            }
+
             if (args[0] == "xinput")
             {
                 PrintXInput();
@@ -46,7 +51,7 @@ internal static class Program
             return 2;
         }
 
-        Console.Error.WriteLine("Usage: KeyGrip.Tests [selftest [--no-hook] | unit | xinput | e2e <KeyGrip.exe> <artifacts-dir> | live <KeyGrip.exe> <artifacts-dir> | screenshot <KeyGrip.exe> <artifacts-dir> <output.png>]");
+        Console.Error.WriteLine("Usage: KeyGrip.Tests [selftest [--no-hook] | unit | xinput | e2e <KeyGrip.exe> <artifacts-dir> | live <KeyGrip.exe> <artifacts-dir> | screenshot <KeyGrip.exe> <artifacts-dir> <output.png> | helpshot <KeyGrip.exe> <artifacts-dir> <output.png> [topic]]");
         return 2;
     }
 
@@ -61,6 +66,7 @@ internal static class Program
         var tests = new TestRunner();
         Console.WriteLine("Core");
         CoreTests.Run(tests);
+        HelpContentTests.Run(tests);
 
         if (includePad)
         {

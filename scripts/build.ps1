@@ -8,7 +8,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$version = '1.0.0'
+$version = '1.1.0'
 $runtimeVersion = '8.0.19'
 $project = Join-Path $root 'src\KeyGrip.App\KeyGrip.App.csproj'
 $testProject = Join-Path $root 'tests\KeyGrip.Tests\KeyGrip.Tests.csproj'
@@ -131,13 +131,22 @@ try {
             (Join-Path $root 'artifacts\screenshot-published'),
             (Join-Path $root 'docs\screenshot.png')
         )
+        Invoke-Native -Label 'Published exe Help Center screenshot' -FileName 'dotnet' -Arguments @(
+            $testsDll, 'helpshot', (Join-Path $dist 'KeyGrip.exe'),
+            (Join-Path $root 'artifacts\screenshot-published'),
+            (Join-Path $root 'docs\help-screenshot.png'),
+            'overview'
+        )
     }
 
     Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination (Join-Path $dist 'README.md')
     Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $dist 'LICENSE')
     Copy-Item -LiteralPath (Join-Path $root 'THIRD-PARTY-NOTICES.md') -Destination (Join-Path $dist 'THIRD-PARTY-NOTICES.md')
+    Copy-Item -LiteralPath (Join-Path $root 'CHANGELOG.md') -Destination (Join-Path $dist 'CHANGELOG.md')
     Copy-Item -LiteralPath (Join-Path $root 'docs\DEVELOPMENT.md') -Destination (Join-Path $dist 'docs\DEVELOPMENT.md')
+    Copy-Item -LiteralPath (Join-Path $root 'docs\HELP.md') -Destination (Join-Path $dist 'docs\HELP.md')
     Copy-Item -LiteralPath (Join-Path $root 'docs\screenshot.png') -Destination (Join-Path $dist 'docs\screenshot.png')
+    Copy-Item -LiteralPath (Join-Path $root 'docs\help-screenshot.png') -Destination (Join-Path $dist 'docs\help-screenshot.png')
 
     $stageRoot = Join-Path $root 'artifacts\package'
     if (Test-Path -LiteralPath $stageRoot) {
@@ -154,6 +163,12 @@ try {
     }
 
     Compress-Archive -Path $stage -DestinationPath $zipPath -CompressionLevel Optimal
+
+    $checksums = foreach ($file in @('KeyGrip.exe', "KeyGrip-$version-win-x64.zip")) {
+        $hash = (Get-FileHash -LiteralPath (Join-Path $dist $file) -Algorithm SHA256).Hash.ToLowerInvariant()
+        "$hash  $file"
+    }
+    Set-Content -LiteralPath (Join-Path $dist 'SHA256SUMS.txt') -Value $checksums -Encoding ASCII
 
     Write-Host ""
     Write-Host "Done." -ForegroundColor Green

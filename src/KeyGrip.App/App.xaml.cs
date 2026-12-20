@@ -22,6 +22,8 @@ public partial class App : Application
         base.OnStartup(e);
 
         string? screenshotPath = null;
+        bool screenshotHelp = false;
+        string? helpTopic = null;
         int screenshotDelayMs = 500;
         string? profilePath = null;
         int? testPort = null;
@@ -37,6 +39,13 @@ public partial class App : Application
                     break;
                 case "--screenshot" when index + 1 < e.Args.Length:
                     screenshotPath = e.Args[++index];
+                    break;
+                case "--screenshot-help" when index + 1 < e.Args.Length:
+                    screenshotPath = e.Args[++index];
+                    screenshotHelp = true;
+                    break;
+                case "--help-topic" when index + 1 < e.Args.Length:
+                    helpTopic = e.Args[++index];
                     break;
                 case "--screenshot-delay" when index + 1 < e.Args.Length
                                                 && int.TryParse(e.Args[index + 1], out int delay):
@@ -80,6 +89,13 @@ public partial class App : Application
 
         if (screenshotPath is not null)
         {
+            HelpWindow? help = null;
+            if (screenshotHelp)
+            {
+                help = window.CreateHelpWindow(helpTopic);
+                help.Show();
+            }
+
             var timer = new DispatcherTimer
             {
                 Interval = TimeSpan.FromMilliseconds(screenshotDelayMs),
@@ -89,7 +105,7 @@ public partial class App : Application
                 timer.Stop();
                 try
                 {
-                    SaveWindowSnapshot(window, screenshotPath);
+                    SaveVisualSnapshot(help is null ? (FrameworkElement)window.Content : help.HelpRoot, screenshotPath);
                 }
                 catch (Exception exception)
                 {
@@ -103,6 +119,7 @@ public partial class App : Application
                     }
                 }
 
+                help?.Close();
                 window.Close();
                 Shutdown(0);
             };
@@ -117,10 +134,9 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    private static void SaveWindowSnapshot(Window window, string path)
+    private static void SaveVisualSnapshot(FrameworkElement root, string path)
     {
-        window.UpdateLayout();
-        var root = (FrameworkElement)window.Content;
+        root.UpdateLayout();
         DpiScale dpi = VisualTreeHelper.GetDpi(root);
         int pixelWidth = Math.Max(1, (int)Math.Ceiling(root.ActualWidth * dpi.DpiScaleX));
         int pixelHeight = Math.Max(1, (int)Math.Ceiling(root.ActualHeight * dpi.DpiScaleY));

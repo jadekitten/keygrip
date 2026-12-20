@@ -1,10 +1,9 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
@@ -28,6 +27,7 @@ public partial class MainWindow : Window
     private bool _loadingSlider;
     private bool _closing;
     private int _toastGeneration;
+    private HelpWindow? _helpWindow;
 
     private Forms.NotifyIcon? _trayIcon;
     private Forms.ContextMenuStrip? _trayMenu;
@@ -61,6 +61,62 @@ public partial class MainWindow : Window
     internal void StartMappingForAutomation()
     {
         _controller.SetMappingOn(true);
+    }
+
+    internal HelpWindow CreateHelpWindow(string? topicId = null) =>
+        new(_controller, topicId) { Owner = this };
+
+    private void OpenHelp(string? topicId)
+    {
+        if (_helpWindow is { IsVisible: true })
+        {
+            _helpWindow.Activate();
+            _helpWindow.ShowTopic(topicId);
+            return;
+        }
+
+        // Help is a reading/search mode: let every key reach the Help window (so the
+        // search box works) and clear held controls until the window is closed.
+        using (_controller.SuspendKeyboard())
+        {
+            var help = CreateHelpWindow(topicId);
+            _helpWindow = help;
+            try
+            {
+                help.ShowDialog();
+            }
+            finally
+            {
+                _helpWindow = null;
+            }
+        }
+    }
+
+    private void HelpLink_Click(object sender, RoutedEventArgs e)
+    {
+        string? topicId = (sender as FrameworkElement)?.Tag as string;
+        OpenHelp(topicId ?? "overview");
+    }
+
+    private void OpenSafetyHelp_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        OpenHelp("virtual-pad");
+    }
+
+    private void OpenDriverHelp_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        OpenHelp("driver");
+    }
+
+    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F1)
+        {
+            OpenHelp("overview");
+            e.Handled = true;
+        }
     }
 
     internal string GetTestInputHello()
@@ -100,6 +156,7 @@ public partial class MainWindow : Window
                        $"connected={(_controller.Output.IsConnected ? 1 : 0)} " +
                        $"capturing={(_controller.CaptureControl.HasValue ? 1 : 0)} " +
                        $"controller={_controller.CaptureControl?.ToString() ?? "-"} " +
+                       $"help={(_helpWindow is { IsVisible: true } ? 1 : 0)} " +
                        $"error={_controller.OutputError ?? "-"}";
 
             case "CAPTURE" when parts.Length >= 2
@@ -107,11 +164,26 @@ public partial class MainWindow : Window
                 _controller.BeginCapture(control);
                 return $"OK capturing={control}";
 
+            case "OPENHELP" when parts.Length >= 2:
+                string helpTopic = parts[1];
+                Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => OpenHelp(helpTopic)));
+                return $"OK opening-help={helpTopic}";
+
+            case "CLOSEHELP":
+                int closedHelpWindows = 0;
+                foreach (HelpWindow helpWindow in Application.Current.Windows.OfType<HelpWindow>().ToArray())
+                {
+                    closedHelpWindows++;
+                    helpWindow.Close();
+                }
+
+                return $"OK closed-help={closedHelpWindows}";
+
             case "BYE":
                 return "BYE";
 
             default:
-                return "ERR usage: KEY <down|up> <vk> <scan> <0|1> | CAPTURE <control> | STATUS | BYE";
+                return "ERR usage: KEY <down|up> <vk> <scan> <0|1> | CAPTURE <control> | OPENHELP <topic> | CLOSEHELP | STATUS | BYE";
         }
     }
 
@@ -128,7 +200,7 @@ public partial class MainWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        TryEnableDarkTitleBar();
+        WindowHelpers.TryEnableDarkTitleBar(this);
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -172,6 +244,7 @@ public partial class MainWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         _closing = true;
+        _helpWindow?.Close();
         _uiTimer.Stop();
         _toastTimer.Stop();
         _controller.StateChanged -= Controller_StateChanged;
@@ -212,6 +285,37 @@ public partial class MainWindow : Window
         };
     }
 
+    private static string DescribeControl(PadControlInfo info)
+    {
+        string what = info.Control switch
+        {
+            PadControl.A => "A button — the bottom face button, green in the preview",
+            PadControl.B => "B button — the right face button, red in the preview",
+            PadControl.X => "X button — the left face button, blue in the preview",
+            PadControl.Y => "Y button — the top face button, yellow in the preview",
+            PadControl.LeftBumper => "Left bumper (LB) — the upper-left shoulder button",
+            PadControl.RightBumper => "Right bumper (RB) — the upper-right shoulder button",
+            PadControl.LeftTrigger => "Left trigger (LT) — an analog trigger on a controller, but digital on a keyboard",
+            PadControl.RightTrigger => "Right trigger (RT) — an analog trigger on a controller, but digital on a keyboard",
+            PadControl.Back => "Back button — the small left centre button; many games use it for maps or menus",
+            PadControl.Start => "Start button — the small right centre button; many games use it to pause",
+            PadControl.LeftStickClick => "Left stick click (L3) — pressing the left stick down like a button",
+            PadControl.RightStickClick => "Right stick click (R3) — pressing the right stick down like a button",
+            _ => info.Label,
+        };
+
+        string behavior = info.Category switch
+        {
+            BindingCategory.Sticks =>
+                "Holding its key deflects the analog stick. A short hold ramps toward full tilt; two adjacent directions give a normalized diagonal; opposite directions cancel.",
+            _ when info.IsTrigger => "Held sends 255; released sends 0.",
+            BindingCategory.DPad => "Held presses that D-pad direction; released clears it.",
+            _ => "Held presses the control; releasing the key releases it.",
+        };
+
+        return $"{what}. {behavior} Click the keycap to change its key, or open the ? help beside Button bindings for the full guide.";
+    }
+
     private void UpdateStateUi()
     {
         if (!_handlersAttached)
@@ -227,33 +331,41 @@ public partial class MainWindow : Window
         {
             StatusText.Text = "Binding a key";
             StatusDot.Fill = Res("WarmBrush");
+            StatusPill.ToolTip = "Binding a key: held controls are released and mapping is paused while KeyGrip waits for the new key. Press Esc or F8 to cancel.";
             ToggleMappingText.Text = "Binding…";
             ToggleIcon.Text = "\uE769";
             ToggleMappingButton.IsEnabled = false;
+            ToggleMappingButton.ToolTip = "Finish or cancel key capture before starting or pausing mapping.";
         }
         else if (on && connected)
         {
             StatusText.Text = "Mapping live";
             StatusDot.Fill = Res("AccentBrush");
+            StatusPill.ToolTip = "Mapping live: mapped keys are swallowed and sent to the virtual Xbox 360 pad. Unmapped keys pass straight through. Press F8 or Pause mapping to stop.";
             ToggleMappingText.Text = "Pause mapping";
             ToggleIcon.Text = "\uE769";
             ToggleMappingButton.IsEnabled = true;
+            ToggleMappingButton.ToolTip = "Pause mapping (F8): release held controls, disconnect the virtual pad, and let every key through again.";
         }
         else if (on)
         {
             StatusText.Text = "Starting controller…";
             StatusDot.Fill = Res("YellowBrush");
+            StatusPill.ToolTip = "Starting the virtual controller. Mapped keys are already being held back; input goes live as soon as the pad is connected.";
             ToggleMappingText.Text = "Pause mapping";
             ToggleIcon.Text = "\uE769";
             ToggleMappingButton.IsEnabled = true;
+            ToggleMappingButton.ToolTip = "Pause mapping (F8): cancel startup, release held controls, and let every key through.";
         }
         else
         {
             StatusText.Text = "Paused";
             StatusDot.Fill = Res("DimBrush");
+            StatusPill.ToolTip = "Paused: every key passes straight through and no virtual pad is connected. Press F8 or Start mapping to go live.";
             ToggleMappingText.Text = "Start mapping";
             ToggleIcon.Text = "\uE768";
             ToggleMappingButton.IsEnabled = string.IsNullOrEmpty(_controller.HookError);
+            ToggleMappingButton.ToolTip = "Start mapping (F8): connect the virtual Xbox 360 pad and send mapped keys to it. Unmapped keys still pass through.";
         }
 
         string? errorTitle = null;
@@ -348,6 +460,17 @@ public partial class MainWindow : Window
     private void UpdateStickText(int milliseconds)
     {
         StickValueText.Text = $"{milliseconds} ms";
+        string feel = milliseconds == 0
+            ? "Instant: movement starts and stops immediately."
+            : milliseconds <= 70
+                ? "Quick response with a short, comfortable ramp."
+                : milliseconds <= 160
+                    ? "Smooth movement for cameras and steering."
+                    : "Slowest setting: deliberate, smooth movement.";
+        StickSlider.ToolTip =
+            $"Stick response: {milliseconds} ms. {feel}\n" +
+            "This is how long an analog stick takes to reach full tilt (or return to centre) after its keys change. " +
+            "0 ms is instant; 200 ms is smoothest. Default: 55 ms. Click the ? beside Stick response for guidance.";
     }
 
     private void UpdateTabs()
@@ -414,7 +537,9 @@ public partial class MainWindow : Window
                 Background = selected ? Res("AccentBrush") : Brushes.Transparent,
                 BorderBrush = selected ? Res("AccentBrush") : Brushes.Transparent,
                 Margin = new Thickness(0, 0, 0, 4),
-                ToolTip = selected ? $"{profile.Name} (selected)" : $"Switch to {profile.Name}",
+                ToolTip = selected
+                    ? $"{profile.Name} is the active profile. Its 24 bindings and selection are saved automatically. Click for the Profiles help topic."
+                    : $"Switch to {profile.Name}. Its bindings load immediately; held controls are cleared first. Click for the Profiles help topic.",
             };
             button.Click += ProfileButton_Click;
             ProfilesStack.Children.Add(button);
@@ -475,8 +600,10 @@ public partial class MainWindow : Window
                 Foreground = capturing ? warmBrush : Res("TextBrush"),
                 VerticalAlignment = VerticalAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                ToolTip = info.Label,
+                ToolTip = DescribeControl(info),
             };
+            ToolTipService.SetInitialShowDelay(label, 280);
+            ToolTipService.SetShowDuration(label, 30000);
 
             var keyButton = new Button
             {
@@ -484,7 +611,9 @@ public partial class MainWindow : Window
                 Style = (Style)FindResource("KeycapButtonStyle"),
                 Tag = info.Control,
                 VerticalAlignment = VerticalAlignment.Center,
-                ToolTip = capturing ? "Press Esc or F8 to cancel" : $"Click to rebind {info.Label}",
+                ToolTip = capturing
+                    ? $"Waiting for a key for {info.Label}. Press Esc, F8, or click Cancel to leave the current binding unchanged."
+                    : $"Click to rebind {info.Label}. Current key: {keyName}. Mapping pauses while you capture; the next key is assigned and saved immediately. If that key already belongs to another control, the bindings swap. Esc or F8 cancels.",
             };
             if (capturing)
             {
@@ -814,23 +943,4 @@ public partial class MainWindow : Window
         _trayIconHandle = null;
     }
 
-    private void TryEnableDarkTitleBar()
-    {
-        try
-        {
-            IntPtr handle = new WindowInteropHelper(this).Handle;
-            int enabled = 1;
-            if (DwmSetWindowAttribute(handle, 20, ref enabled, sizeof(int)) != 0)
-            {
-                DwmSetWindowAttribute(handle, 19, ref enabled, sizeof(int));
-            }
-        }
-        catch
-        {
-            // A light title bar is harmless on older Windows builds.
-        }
-    }
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 }

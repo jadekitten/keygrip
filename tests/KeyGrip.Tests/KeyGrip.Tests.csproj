@@ -9,6 +9,7 @@
     <LangVersion>12.0</LangVersion>
     <AssemblyName>KeyGrip.Tests</AssemblyName>
     <RootNamespace>KeyGrip.Tests</RootNamespace>
+    <Version>1.1.0</Version>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
@@ -16,6 +17,7 @@
   <ItemGroup>
     <Using Include="System.IO" />
     <ProjectReference Include="..\..\src\KeyGrip.Core\KeyGrip.Core.csproj" />
+    <Compile Include="..\..\src\KeyGrip.App\HelpContent.cs" Link="HelpContent.cs" />
   </ItemGroup>
 
 </Project>

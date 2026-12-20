@@ -16,6 +16,8 @@ Source code and issues: [github.com/jadekitten/keygrip](https://github.com/jadek
 - **Analog feel** — Stick directions are normalized for diagonals and smoothly ramp to full tilt. The ramp is adjustable from instant (`0 ms`) to smooth (`200 ms`).
 - **Saved profiles** — Up to 40 local profiles with independent bindings. New profiles start from the current bindings.
 - **Automatic saving** — Every rebind and setting change is written immediately to `%APPDATA%\KeyGrip\profiles.json`.
+- **Built-in Help Center** — Eleven searchable, offline help topics cover setup, every control, capture/swap behavior, profiles, analog math, troubleshooting, licensing, and diagnostics. Open it from **Help**, **F1**, or the contextual **?** beside each section.
+- **Context-aware tooltips** — Keycaps describe the current binding and what the control does; status, F8, driver, profile and stick-response tooltips explain the action available in their current state.
 - **Tray friendly** — Minimizing hides KeyGrip in the notification area so it can keep mapping while you play. Closing KeyGrip removes the virtual pad.
 - **Local only** — No account, telemetry, ads, or network access.
 
@@ -44,6 +46,34 @@ You can also start KeyGrip, leave it paused while you edit bindings, and only pr
 
 If a game runs as administrator, run KeyGrip as administrator as well. Windows prevents a normal-integrity keyboard hook from seeing input aimed at an elevated game.
 
+## In-app Help Center
+
+Click **Help** in the top bar, press **F1** while KeyGrip has focus (and F1 is not bound in the current profile), or click any small **?** beside a section. The **?** buttons are contextual: Profiles, Stick response, Live preview and Button bindings each open their own topic. The F8 safety card, the driver footer, and the error banner also open the relevant help.
+
+![KeyGrip Help Center showing the Getting started overview](docs/help-screenshot.png)
+
+The Help Center works offline. It includes:
+
+- a searchable topic list (**Ctrl+F** focuses search, **Enter** opens the first match);
+- eleven detailed topics from **Start here** through **Troubleshooting** and **About KeyGrip**, with related-topic links;
+- step-by-step guides, shortcut and default-binding tables, and tips/warnings that explain edge cases;
+- **Copy diagnostics** for a bug report (version, driver/hook status, mapping state and profile counts — never bindings or typed text);
+- a link to the full illustrated [user guide](docs/HELP.md) on GitHub.
+
+Opening Help clears held controls and temporarily lets every key through so the search box works. Closing Help with **Esc**, **F1**, or **Close help** resumes mapping automatically if it was live.
+
+### Tooltips
+
+Hover over any interactive element for a context-sensitive explanation:
+
+| Where | What the tooltip explains |
+|---|---|
+| Keycap / binding row | What that controller control does, its current key, and how capture, cancel and swap behave. |
+| Status pill and Start/Pause button | Why mapping is paused, starting, live or waiting for a key, and what the button or F8 will do next. |
+| Profiles and profile buttons | Whether the profile is active, what switching does, and what New, Duplicate, Reset and Delete change. |
+| Stick response slider | The current millisecond value, the feel at that value, and how to choose another setting. |
+| Tabs, preview, F8 card, driver footer, Help/Troubleshoot/Close controls | The scope of the tab, how to read the preview, F8 safety, driver status, and where the related Help goes. |
+
 ## Default bindings
 
 | Controller control | Key | Controller control | Key |
@@ -68,6 +98,7 @@ If a game runs as administrator, run KeyGrip as administrator as well. Windows p
 3. Press the new key.
 
 - **Esc** or **F8** cancels capture.
+- **Cancel** on the capture banner also leaves the binding unchanged.
 - **F8** is reserved for start / pause and cannot be assigned.
 - If the new key is already assigned to another control, the two controls **swap** keys. There are never duplicate bindings in a profile.
 - Mapping pauses while KeyGrip is waiting for a key, and resumes automatically afterward.
@@ -95,6 +126,16 @@ Profiles are saved locally at `%APPDATA%\KeyGrip\profiles.json`. If that file ca
 - Double-click the KeyGrip icon in the notification area, or choose **Open KeyGrip**, to bring the window back.
 - Right-click the icon for **Start mapping / Pause mapping** and **Exit KeyGrip**.
 - Closing the main window exits KeyGrip, removes the virtual controller, and releases the keyboard hook.
+
+## Keyboard shortcuts
+
+| Input | Action |
+|---|---|
+| **F8** | Global start/pause. Works from any app; reserved and not assignable. |
+| **F1** | Open Help while KeyGrip has focus and F1 is not currently bound to a control. |
+| **Esc** | Cancel key capture, clear the Help search if it has text, or close Help. |
+| **Ctrl+F** | Focus the Help search box (Help must be open). |
+| **Enter** | In Help search, open the first matching topic. In the main window, Enter is the Start button only while mapping is live. |
 
 ## Troubleshooting
 
@@ -124,6 +165,8 @@ To rebuild the self-contained release and run all tests:
 ```
 
 The app is WPF on .NET 8 with a small core library. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the architecture, test commands, and test-only switches.
+
+More reading: [full illustrated user guide](docs/HELP.md) · [changelog](CHANGELOG.md) · [development notes](docs/DEVELOPMENT.md).
 
 ## Credits and license
 

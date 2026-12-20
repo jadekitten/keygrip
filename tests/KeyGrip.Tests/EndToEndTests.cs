@@ -204,6 +204,51 @@ internal static class EndToEndTests
                 report.Add($"- W + D → left stick ({diagonal.LeftX}, {diagonal.LeftY}) verified");
             });
 
+            Step("opening Help pauses captured keys and closing Help resumes live mapping", () =>
+            {
+                RequirePadReady();
+                string opened = Client().Send("OPENHELP bindings");
+                TestRunner.True(opened.StartsWith("OK opening-help=bindings", StringComparison.Ordinal),
+                    $"Could not request the Help window: {opened}");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() =>
+                    {
+                        string status = Client().Send("STATUS");
+                        return status.Contains("help=1", StringComparison.Ordinal)
+                               && status.Contains("on=1", StringComparison.Ordinal)
+                               && status.Contains("connected=1", StringComparison.Ordinal);
+                    }, 3500, intervalMs: 100),
+                    "The Help window did not open while mapping stayed logically on");
+                report.Add("- Help Center opened from the running app");
+
+                string downWhileHelp = Client().Send("KEY down 0x20 0x39 0");
+                string upWhileHelp = Client().Send("KEY up 0x20 0x39 0");
+                TestRunner.True(downWhileHelp.StartsWith("OK handled=0", StringComparison.Ordinal),
+                    $"Mapped keys should pass through while Help is open: {downWhileHelp}");
+                TestRunner.True(upWhileHelp.StartsWith("OK handled=0", StringComparison.Ordinal),
+                    $"Mapped key-up should pass through while Help is open: {upWhileHelp}");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => XInputProbe.Read(virtualIndex).IsNeutral, 600),
+                    "Opening Help should neutralize the virtual pad");
+
+                string closed = Client().Send("CLOSEHELP");
+                TestRunner.True(closed.StartsWith("OK closed-help=1", StringComparison.Ordinal),
+                    $"Could not close the Help window: {closed}");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => Client().Send("STATUS").Contains("help=0", StringComparison.Ordinal), 2500, intervalMs: 100),
+                    "Help did not finish closing");
+                RequirePadReady();
+                RequireHandled(Client().Send("KEY down 0x20 0x39 0"), "Space after closing Help");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => XInputProbe.Read(virtualIndex).Buttons == PadControls.AMask, 2000),
+                    "Space did not press A again after closing Help");
+                RequireHandled(Client().Send("KEY up 0x20 0x39 0"), "Space up after closing Help");
+                TestRunner.True(
+                    TestRunner.WaitUntil(() => XInputProbe.Read(virtualIndex).IsNeutral, 2000),
+                    "Space did not release A after closing Help");
+                report.Add("- Keys passed through while Help was open (handled=0) and mapping resumed after closing it");
+            });
+
             Step("rebinding A to H swaps live, saves to disk, and rejects old/new keys correctly", () =>
             {
                 RequirePadReady();
