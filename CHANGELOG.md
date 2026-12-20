@@ -2,6 +2,16 @@
 
 All notable changes to KeyGrip are recorded here. Releases use [semantic versioning](https://semver.org/).
 
+## [1.2.1] — 2026-12-20
+
+### Added
+
+- **Able-Ware branding.** An Able-Ware badge in the main window's header, an Able-Ware section in Help → About (with a link to sister app TurboKey), and the Able-Ware logo in the README.
+- Links to the new Able-Ware website, **able-ware.com**, in the README, user guide, Help → About, and the header badge's tooltip.
+
+### Changed
+
+- Version bumped to **1.2.1**.
 ## [1.2.0] — 2026-12-20
 
 ### Added
@@ -66,5 +76,6 @@ All notable changes to KeyGrip are recorded here. Releases use [semantic version
 - Handler-level test input socket, real ViGEm/XInput integration tests, app E2E, real focused-input live test, and screenshot automation.
 - Portable self-contained single-file Windows x64 build and release zip.
 
+[1.2.1]: https://github.com/jadekitten/keygrip/releases/tag/v1.2.1
 [1.2.0]: https://github.com/jadekitten/keygrip/releases/tag/v1.2.0
 [1.1.0]: https://github.com/jadekitten/keygrip/releases/tag/v1.1.0

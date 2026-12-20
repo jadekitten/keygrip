@@ -9,7 +9,7 @@
     <LangVersion>12.0</LangVersion>
     <AssemblyName>KeyGrip.Tests</AssemblyName>
     <RootNamespace>KeyGrip.Tests</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
