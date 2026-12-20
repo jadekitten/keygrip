@@ -1,0 +1,392 @@
+<Window x:Class="KeyGrip.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:KeyGrip.App.Controls"
+        Title="KeyGrip — Keyboard to Controller"
+        Width="1180" Height="730"
+        MinWidth="1060" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Icon="Assets/AppIcon.ico"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+    <Grid x:Name="RootGrid" ClipToBounds="True" Background="{StaticResource BgBrush}">
+        <!-- Quiet ambient glow in the top-left keeps the large dark canvas from feeling flat. -->
+        <Canvas IsHitTestVisible="False" ClipToBounds="True">
+            <Ellipse Canvas.Left="-190" Canvas.Top="-260" Width="680" Height="620" Opacity="0.7">
+                <Ellipse.Fill>
+                    <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                        <GradientStop Offset="0" Color="#1DC7F464" />
+                        <GradientStop Offset="0.55" Color="#08C7F464" />
+                        <GradientStop Offset="1" Color="#00C7F464" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Canvas.Left="840" Canvas.Top="420" Width="520" Height="520" Opacity="0.6">
+                <Ellipse.Fill>
+                    <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                        <GradientStop Offset="0" Color="#1853A7D4" />
+                        <GradientStop Offset="1" Color="#0053A7D4" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+        </Canvas>
+
+        <Grid Margin="24,18,24,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Top bar: identity, state pill, primary start/pause action. -->
+            <Grid Grid.Row="0" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="Assets/AppIcon.png" Width="48" Height="48"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="KeyGrip" FontFamily="Bahnschrift" FontSize="27"
+                                   FontWeight="Bold" Foreground="{StaticResource TextBrush}" />
+                        <TextBlock Text="KEYBOARD → CONTROLLER" FontSize="9.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource MutedBrush}" Margin="1,-2,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderSoftBrush}"
+                            BorderThickness="1" CornerRadius="18" Padding="13,8" Margin="0,0,12,0"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource DimBrush}"
+                                     VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock x:Name="StatusText" Text="Paused" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextBrush}" />
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="ToggleMappingButton" Style="{StaticResource PrimaryButtonStyle}"
+                            Width="178" Height="42" Click="ToggleMappingButton_Click"
+                            ToolTip="Start or pause mapping (F8)">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="ToggleIcon" Text="&#xE768;" FontFamily="Segoe MDL2 Assets"
+                                       FontSize="12" Margin="0,0,9,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="ToggleMappingText" Text="Start mapping" FontSize="13.5"
+                                       FontWeight="Bold" Foreground="{StaticResource AccentInkBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Inline problem banner (missing driver or blocked keyboard hook). -->
+            <Border x:Name="ErrorBanner" Grid.Row="1" Visibility="Collapsed"
+                    Background="#251A19" BorderBrush="#603831" BorderThickness="1"
+                    CornerRadius="12" Padding="14,10" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                               Foreground="{StaticResource WarmBrush}" VerticalAlignment="Top"
+                               Margin="0,2,11,0" />
+                    <StackPanel Grid.Column="1" Margin="0,0,14,0">
+                        <TextBlock x:Name="ErrorTitle" Text="Virtual controller unavailable"
+                                   FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                        <TextBlock x:Name="ErrorText" Text="" FontSize="11.5"
+                                   Foreground="#D4B5AF" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button x:Name="OpenDriverButton" Grid.Column="2" Content="Open ViGEmBus releases"
+                            Style="{StaticResource GhostButtonStyle}" VerticalAlignment="Center"
+                            Click="OpenDriverButton_Click" />
+                </Grid>
+            </Border>
+
+            <!-- Main workspace. -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="232" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="388" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left rail: profiles, stick feel, safety shortcut. -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{StaticResource PanelBrush}"
+                            BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                            CornerRadius="16" Padding="14,13,14,12">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="PROFILES" FontSize="10.5" FontWeight="Bold"
+                                           Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                                <Border HorizontalAlignment="Right" Background="{StaticResource CardBrush}"
+                                        CornerRadius="8" Padding="7,2">
+                                    <TextBlock x:Name="ProfilesCountText" Text="1" FontFamily="Bahnschrift"
+                                               FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="Each profile remembers its own keyboard bindings."
+                                       FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                       TextWrapping="Wrap" Margin="0,3,0,0" />
+
+                            <ScrollViewer x:Name="ProfilesScroll" MaxHeight="132" Margin="0,10,0,7"
+                                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                          Focusable="False" Padding="0,0,4,0">
+                                <ScrollViewer.Resources>
+                                    <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScrollBarStyle}" />
+                                </ScrollViewer.Resources>
+                                <StackPanel x:Name="ProfilesStack" />
+                            </ScrollViewer>
+
+                            <UniformGrid Columns="2">
+                                <Button x:Name="NewProfileButton" Content="+ New" Style="{StaticResource GhostButtonStyle}"
+                                        Height="28" Margin="0,0,3,5" Click="NewProfileButton_Click"
+                                        ToolTip="New profile using the current bindings" />
+                                <Button x:Name="DuplicateProfileButton" Content="Duplicate"
+                                        Style="{StaticResource GhostButtonStyle}" Height="28" Margin="3,0,0,5"
+                                        Click="DuplicateProfileButton_Click" ToolTip="Make a copy of this profile" />
+                                <Button x:Name="ResetProfileButton" Content="Reset"
+                                        Style="{StaticResource GhostButtonStyle}" Height="28" Margin="0,0,3,0"
+                                        Click="ResetProfileButton_Click"
+                                        ToolTip="Restore the default bindings in this profile" />
+                                <Button x:Name="DeleteProfileButton" Content="Delete"
+                                        Style="{StaticResource DangerGhostButtonStyle}" Height="28" Margin="3,0,0,0"
+                                        Click="DeleteProfileButton_Click" ToolTip="Delete this profile" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Background="{StaticResource PanelBrush}"
+                            BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                            CornerRadius="16" Padding="14,12" Margin="0,12,0,0">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="STICK RESPONSE" FontSize="10.5" FontWeight="Bold"
+                                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="StickValueText" Text="55 ms" HorizontalAlignment="Right"
+                                           FontFamily="Bahnschrift" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{StaticResource AccentBrush}" />
+                            </Grid>
+                            <Slider x:Name="StickSlider" Style="{StaticResource KeyGripSliderStyle}"
+                                    Minimum="0" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True"
+                                    SmallChange="5" LargeChange="25" Margin="0,9,0,1"
+                                    ValueChanged="StickSlider_ValueChanged"
+                                    AutomationProperties.Name="Stick response in milliseconds" />
+                            <Grid>
+                                <TextBlock Text="Instant" FontSize="10" Foreground="{StaticResource DimBrush}" />
+                                <TextBlock Text="Smooth" FontSize="10" Foreground="{StaticResource DimBrush}"
+                                           HorizontalAlignment="Right" />
+                            </Grid>
+                            <TextBlock Text="How quickly the analog sticks reach full tilt."
+                                       FontSize="10.8" Foreground="{StaticResource MutedBrush}"
+                                       TextWrapping="Wrap" Margin="0,5,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Spacer lets the safety card anchor to the bottom. -->
+                    <Border Grid.Row="2" />
+
+                    <StackPanel Grid.Row="3">
+                        <Border Background="#14221B" BorderBrush="#2A4531" BorderThickness="1"
+                                CornerRadius="14" Padding="13,11">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="40" Height="35" Background="{StaticResource AccentBrush}"
+                                        CornerRadius="9" VerticalAlignment="Top">
+                                    <TextBlock Text="F8" FontFamily="Bahnschrift" FontWeight="Bold"
+                                               FontSize="14" Foreground="{StaticResource AccentInkBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                    <TextBlock Text="Your instant escape hatch" FontSize="12" FontWeight="SemiBold" />
+                                    <TextBlock Text="Press F8 anywhere to start or pause. Mapped keys are only swallowed while live."
+                                               FontSize="10.6" Foreground="{StaticResource MutedBrush}"
+                                               TextWrapping="Wrap" Margin="0,2,0,0" LineHeight="14.5" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Grid Margin="3,9,3,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse x:Name="DriverDot" Grid.Column="0" Width="6" Height="6"
+                                     Fill="{StaticResource GreenBrush}" Margin="0,0,7,0"
+                                     VerticalAlignment="Center" />
+                            <TextBlock x:Name="DriverStatusText" Grid.Column="1" Text="ViGEmBus ready"
+                                       FontSize="10.5" Foreground="{StaticResource DimBrush}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="2" Text="v1.0" FontSize="10" Foreground="{StaticResource DimBrush}"
+                                       Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Centre: live pad preview. -->
+                <Border Grid.Column="2" Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1" CornerRadius="20">
+                    <Grid Margin="18,15,18,15">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid>
+                            <TextBlock Text="LIVE PREVIEW" FontSize="10.5" FontWeight="Bold"
+                                       Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                            <TextBlock x:Name="PreviewStateText" Text="Preview · not live"
+                                       HorizontalAlignment="Right" FontSize="11.2" FontWeight="SemiBold"
+                                       Foreground="{StaticResource DimBrush}" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <Viewbox Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Stretch"
+                                 VerticalAlignment="Stretch" Margin="0,2,0,2">
+                            <controls:ControllerView x:Name="ControllerPreview" />
+                        </Viewbox>
+
+                        <Border Grid.Row="2" Background="{StaticResource CardBrush}" CornerRadius="11"
+                                Padding="12,9">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse x:Name="CaptionDot" Width="6" Height="6" Fill="{StaticResource AccentBrush}"
+                                         Margin="0,0,9,0" VerticalAlignment="Center" />
+                                <TextBlock x:Name="PreviewCaption" Grid.Column="1"
+                                           Text="Start mapping, then open your game. Unbound keys always pass through."
+                                           FontSize="11.2" Foreground="{StaticResource MutedBrush}"
+                                           TextWrapping="Wrap" LineHeight="15.5" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Right: binding editor. -->
+                <Border Grid.Column="4" Background="{StaticResource PanelBrush}"
+                        BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                        CornerRadius="20" Padding="16,15,16,14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Text="Button bindings" FontSize="17.5" FontWeight="SemiBold" />
+                            <TextBlock Text="Click a keycap, then press the key you want to use."
+                                       FontSize="11.5" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
+                        </StackPanel>
+
+                        <Grid Grid.Row="1" Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="ButtonsTab" Tag="Buttons" Content="Buttons"
+                                    Style="{StaticResource TabButtonStyle}" Margin="0,0,3,0"
+                                    Click="CategoryTab_Click" />
+                            <Button x:Name="DPadTab" Grid.Column="1" Tag="DPad" Content="D-pad"
+                                    Style="{StaticResource TabButtonStyle}" Margin="2,0,2,0"
+                                    Click="CategoryTab_Click" />
+                            <Button x:Name="SticksTab" Grid.Column="2" Tag="Sticks" Content="Sticks"
+                                    Style="{StaticResource TabButtonStyle}" Margin="3,0,0,0"
+                                    Click="CategoryTab_Click" />
+                        </Grid>
+
+                        <Border x:Name="CaptureBanner" Grid.Row="2" Visibility="Collapsed"
+                                Background="#2A2419" BorderBrush="#5A482D" BorderThickness="1"
+                                CornerRadius="11" Padding="11,8" Margin="0,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="CaptureTitle" Text="Press a key…"
+                                               FontSize="12.3" FontWeight="SemiBold"
+                                               Foreground="{StaticResource WarmBrush}" />
+                                    <TextBlock Text="Esc or F8 cancels · mapping pauses while you choose"
+                                               FontSize="10.3" Foreground="{StaticResource MutedBrush}"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Button x:Name="CaptureCancelButton" Grid.Column="1" Content="Cancel"
+                                        Style="{StaticResource GhostButtonStyle}" Margin="10,0,0,0"
+                                        VerticalAlignment="Center" Click="CaptureCancelButton_Click" />
+                            </Grid>
+                        </Border>
+
+                        <ScrollViewer x:Name="BindingsScroll" Grid.Row="3" Margin="0,8,0,0"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      Focusable="False" Padding="0,0,4,0">
+                            <ScrollViewer.Resources>
+                                <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScrollBarStyle}" />
+                            </ScrollViewer.Resources>
+                            <UniformGrid x:Name="BindingsGrid" Columns="2" VerticalAlignment="Top" />
+                        </ScrollViewer>
+
+                        <Border Grid.Row="4" Background="{StaticResource CardBrush}"
+                                BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                                CornerRadius="11" Padding="11,9" Margin="0,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="19" Height="19" CornerRadius="9.5"
+                                        Background="{StaticResource CardRaisedBrush}"
+                                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                        VerticalAlignment="Top" Margin="0,1,9,0">
+                                    <TextBlock Text="i" FontFamily="Georgia" FontStyle="Italic" FontWeight="Bold"
+                                               FontSize="11" Foreground="{StaticResource AccentBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Margin="0,-2,0,0" />
+                                </Border>
+                                <TextBlock Grid.Column="1"
+                                           Text="Keys stay exclusive. Choosing a key that is already assigned swaps the two bindings."
+                                           FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                           TextWrapping="Wrap" LineHeight="15" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Toast notification for binding / profile confirmations. -->
+        <Border x:Name="Toast" Panel.ZIndex="20" Visibility="Collapsed" Opacity="0"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="30,0,30,28"
+                Background="{StaticResource AccentBrush}" CornerRadius="11" Padding="16,10"
+                IsHitTestVisible="False">
+            <TextBlock x:Name="ToastText" Text="" FontSize="12.5" FontWeight="SemiBold"
+                       Foreground="{StaticResource AccentInkBrush}" TextWrapping="Wrap"
+                       TextAlignment="Center" MaxWidth="760" />
+        </Border>
+    </Grid>
+</Window>

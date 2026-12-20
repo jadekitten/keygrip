@@ -1,0 +1,185 @@
+<UserControl x:Class="KeyGrip.App.Controls.ControllerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="520" Height="400"
+             IsHitTestVisible="False"
+             SnapsToDevicePixels="True">
+    <Canvas Width="520" Height="400">
+
+        <!-- Soft halo and orbital guides behind the pad. -->
+        <Ellipse Canvas.Left="100" Canvas.Top="60" Width="320" Height="300" Opacity="0.9">
+            <Ellipse.Fill>
+                <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                    <GradientStop Offset="0" Color="#26C7F464" />
+                    <GradientStop Offset="0.58" Color="#0DC7F464" />
+                    <GradientStop Offset="1" Color="#00C7F464" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+        <Ellipse Canvas.Left="62" Canvas.Top="3" Width="396" Height="396"
+                 Stroke="#152531" StrokeThickness="1" />
+        <Ellipse Canvas.Left="105" Canvas.Top="46" Width="310" Height="310"
+                 Stroke="#10202C" StrokeThickness="1" StrokeDashArray="2 7" />
+
+        <!-- Triggers and bumpers sit behind the main shell. -->
+        <Border x:Name="LeftTriggerShape"
+                Canvas.Left="150" Canvas.Top="26" Width="78" Height="50"
+                CornerRadius="21" RenderTransformOrigin="0.5,0.5"
+                Background="#1C2A38" BorderBrush="#35495D" BorderThickness="1">
+            <Border.RenderTransform>
+                <RotateTransform Angle="-25" />
+            </Border.RenderTransform>
+            <TextBlock x:Name="LeftTriggerText" Text="LT" FontFamily="Bahnschrift"
+                       FontWeight="SemiBold" FontSize="10.5" Foreground="#92A2B4"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <Border x:Name="RightTriggerShape"
+                Canvas.Left="292" Canvas.Top="26" Width="78" Height="50"
+                CornerRadius="21" RenderTransformOrigin="0.5,0.5"
+                Background="#1C2A38" BorderBrush="#35495D" BorderThickness="1">
+            <Border.RenderTransform>
+                <RotateTransform Angle="25" />
+            </Border.RenderTransform>
+            <TextBlock x:Name="RightTriggerText" Text="RT" FontFamily="Bahnschrift"
+                       FontWeight="SemiBold" FontSize="10.5" Foreground="#92A2B4"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+
+        <Border x:Name="LeftBumperShape"
+                Canvas.Left="78" Canvas.Top="69" Width="116" Height="42"
+                CornerRadius="20" RenderTransformOrigin="0.5,0.5"
+                Background="#1C2A38" BorderBrush="#35495D" BorderThickness="1">
+            <Border.RenderTransform>
+                <RotateTransform Angle="-15" />
+            </Border.RenderTransform>
+            <TextBlock x:Name="LeftBumperText" Text="LB" FontFamily="Bahnschrift"
+                       FontWeight="SemiBold" FontSize="10.5" Foreground="#92A2B4"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <Border x:Name="RightBumperShape"
+                Canvas.Left="326" Canvas.Top="69" Width="116" Height="42"
+                CornerRadius="20" RenderTransformOrigin="0.5,0.5"
+                Background="#1C2A38" BorderBrush="#35495D" BorderThickness="1">
+            <Border.RenderTransform>
+                <RotateTransform Angle="15" />
+            </Border.RenderTransform>
+            <TextBlock x:Name="RightBumperText" Text="RB" FontFamily="Bahnschrift"
+                       FontWeight="SemiBold" FontSize="10.5" Foreground="#92A2B4"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+
+        <!-- Controller shell. -->
+        <Path Data="M 260,112 C 226,108 172,111 138,124 C 94,141 68,177 58,224 C 48,272 57,323 84,349 C 103,368 133,357 158,331 C 180,309 192,279 216,272 L 260,271 L 304,272 C 328,279 340,309 362,331 C 387,357 417,368 436,349 C 463,323 472,272 462,224 C 452,177 426,141 382,124 C 348,111 294,108 260,112 Z"
+              Stroke="#40566B" StrokeThickness="1.6">
+            <Path.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Offset="0" Color="#253747" />
+                    <GradientStop Offset="0.48" Color="#1A2938" />
+                    <GradientStop Offset="1" Color="#111C27" />
+                </LinearGradientBrush>
+            </Path.Fill>
+            <Path.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="32" ShadowDepth="12"
+                                  Direction="270" Opacity="0.5" />
+            </Path.Effect>
+        </Path>
+        <Path Data="M 157,132 C 192,118 328,118 363,132"
+              Stroke="#5A748D" StrokeThickness="1.2" Opacity="0.42" />
+        <Path Data="M 83,319 C 95,340 113,350 130,344"
+              Stroke="#0A1118" StrokeThickness="2" Opacity="0.6" />
+        <Path Data="M 437,319 C 425,340 407,350 390,344"
+              Stroke="#0A1118" StrokeThickness="2" Opacity="0.6" />
+
+        <!-- Centre guide button is decorative: it is not an XInput button. -->
+        <Grid Canvas.Left="245" Canvas.Top="121" Width="30" Height="30">
+            <Ellipse Fill="#0B131B" Stroke="#40566B" StrokeThickness="1.2" />
+            <TextBlock Text="K" FontFamily="Bahnschrift" FontWeight="Bold" FontSize="12"
+                       Foreground="#C7F464" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Margin="0,-1,0,0" />
+        </Grid>
+
+        <!-- Back and Start. -->
+        <Ellipse x:Name="BackShape" Canvas.Left="207" Canvas.Top="153" Width="21" Height="21"
+                 Fill="#22313F" Stroke="#40566B" StrokeThickness="1.2" />
+        <Ellipse x:Name="StartShape" Canvas.Left="292" Canvas.Top="153" Width="21" Height="21"
+                 Fill="#22313F" Stroke="#40566B" StrokeThickness="1.2" />
+
+        <!-- D-pad. -->
+        <Border x:Name="DPadUpShape" Canvas.Left="132" Canvas.Top="230" Width="16" Height="28"
+                CornerRadius="4" Background="#22313F" BorderBrush="#40566B" BorderThickness="1" />
+        <Border x:Name="DPadDownShape" Canvas.Left="132" Canvas.Top="258" Width="16" Height="28"
+                CornerRadius="4" Background="#22313F" BorderBrush="#40566B" BorderThickness="1" />
+        <Border x:Name="DPadLeftShape" Canvas.Left="112" Canvas.Top="250" Width="28" Height="16"
+                CornerRadius="4" Background="#22313F" BorderBrush="#40566B" BorderThickness="1" />
+        <Border x:Name="DPadRightShape" Canvas.Left="140" Canvas.Top="250" Width="28" Height="16"
+                CornerRadius="4" Background="#22313F" BorderBrush="#40566B" BorderThickness="1" />
+
+        <!-- Left stick. -->
+        <Grid Canvas.Left="155" Canvas.Top="179" Width="50" Height="50">
+            <Ellipse x:Name="LeftStickRing" Width="50" Height="50"
+                     Fill="#0B131B" Stroke="#40566B" StrokeThickness="2" />
+            <Ellipse Width="38" Height="38" Stroke="#26394A" StrokeThickness="1" />
+            <Ellipse x:Name="LeftStickCap" Width="32" Height="32" Stroke="#6C859C" StrokeThickness="1">
+                <Ellipse.Fill>
+                    <RadialGradientBrush Center="0.42,0.36" GradientOrigin="0.32,0.28"
+                                         RadiusX="0.75" RadiusY="0.75">
+                        <GradientStop Offset="0" Color="#516A82" />
+                        <GradientStop Offset="0.6" Color="#283A4C" />
+                        <GradientStop Offset="1" Color="#182431" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+                <Ellipse.RenderTransform>
+                    <TranslateTransform />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse Width="8" Height="8" Fill="#0C151E" Stroke="#334759" StrokeThickness="1" />
+        </Grid>
+
+        <!-- Right stick. -->
+        <Grid Canvas.Left="315" Canvas.Top="235" Width="50" Height="50">
+            <Ellipse x:Name="RightStickRing" Width="50" Height="50"
+                     Fill="#0B131B" Stroke="#40566B" StrokeThickness="2" />
+            <Ellipse Width="38" Height="38" Stroke="#26394A" StrokeThickness="1" />
+            <Ellipse x:Name="RightStickCap" Width="32" Height="32" Stroke="#6C859C" StrokeThickness="1">
+                <Ellipse.Fill>
+                    <RadialGradientBrush Center="0.42,0.36" GradientOrigin="0.32,0.28"
+                                         RadiusX="0.75" RadiusY="0.75">
+                        <GradientStop Offset="0" Color="#516A82" />
+                        <GradientStop Offset="0.6" Color="#283A4C" />
+                        <GradientStop Offset="1" Color="#182431" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+                <Ellipse.RenderTransform>
+                    <TranslateTransform />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse Width="8" Height="8" Fill="#0C151E" Stroke="#334759" StrokeThickness="1" />
+        </Grid>
+
+        <!-- Face buttons: A (bottom, green), B (right, red), X (left, blue), Y (top, yellow). -->
+        <Grid Canvas.Left="344" Canvas.Top="205" Width="32" Height="32">
+            <Ellipse x:Name="AFill" Fill="#1F3220" Stroke="#8CE36A" StrokeThickness="1.4" />
+            <TextBlock x:Name="AText" Text="A" FontFamily="Bahnschrift" FontWeight="Bold" FontSize="12"
+                       Foreground="#8CE36A" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Margin="0,-1,0,0" />
+        </Grid>
+        <Grid Canvas.Left="369" Canvas.Top="180" Width="32" Height="32">
+            <Ellipse x:Name="BFill" Fill="#352122" Stroke="#FF7B71" StrokeThickness="1.4" />
+            <TextBlock x:Name="BText" Text="B" FontFamily="Bahnschrift" FontWeight="Bold" FontSize="12"
+                       Foreground="#FF7B71" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Margin="0,-1,0,0" />
+        </Grid>
+        <Grid Canvas.Left="319" Canvas.Top="180" Width="32" Height="32">
+            <Ellipse x:Name="XFill" Fill="#192C3E" Stroke="#62B8FF" StrokeThickness="1.4" />
+            <TextBlock x:Name="XText" Text="X" FontFamily="Bahnschrift" FontWeight="Bold" FontSize="12"
+                       Foreground="#62B8FF" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Margin="0,-1,0,0" />
+        </Grid>
+        <Grid Canvas.Left="344" Canvas.Top="155" Width="32" Height="32">
+            <Ellipse x:Name="YFill" Fill="#352F1C" Stroke="#FFD166" StrokeThickness="1.4" />
+            <TextBlock x:Name="YText" Text="Y" FontFamily="Bahnschrift" FontWeight="Bold" FontSize="12"
+                       Foreground="#FFD166" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Margin="0,-1,0,0" />
+        </Grid>
+    </Canvas>
+</UserControl>

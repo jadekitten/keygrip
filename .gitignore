@@ -1,0 +1,14 @@
+# Build outputs
+bin/
+obj/
+artifacts/
+dist/
+
+# User profiles / local test output
+*.user
+*.tmp
+
+# IDE files
+.vs/
+.idea/
+*.DotSettings.user

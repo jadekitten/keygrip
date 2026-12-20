@@ -1,0 +1,130 @@
+# KeyGrip
+
+**Turn keyboard keys into an Xbox 360 controller.**
+
+KeyGrip is a small Windows desktop app for playing controller-based games with a keyboard. Every control on a virtual Xbox 360 pad is bound to a key you choose. While mapping is live, mapped keys are sent to the virtual pad and swallowed so they do not type into your game; every other key passes straight through.
+
+Source code and issues: [github.com/jadekitten/keygrip](https://github.com/jadekitten/keygrip)
+
+![KeyGrip with live inputs on the controller preview](docs/screenshot.png)
+
+## What it can do
+
+- **24 rebindable controls** — A/B/X/Y, both bumpers and triggers, Back, Start, both stick clicks, the D-pad, and all eight stick directions.
+- **Global F8 start / pause** — Works from anywhere. Pausing clears the pad, disconnects it, and gives every key back to your keyboard.
+- **Live preview** — See buttons, triggers, and stick deflection as the virtual pad receives them.
+- **Analog feel** — Stick directions are normalized for diagonals and smoothly ramp to full tilt. The ramp is adjustable from instant (`0 ms`) to smooth (`200 ms`).
+- **Saved profiles** — Up to 40 local profiles with independent bindings. New profiles start from the current bindings.
+- **Automatic saving** — Every rebind and setting change is written immediately to `%APPDATA%\KeyGrip\profiles.json`.
+- **Tray friendly** — Minimizing hides KeyGrip in the notification area so it can keep mapping while you play. Closing KeyGrip removes the virtual pad.
+- **Local only** — No account, telemetry, ads, or network access.
+
+## Requirements
+
+- 64-bit Windows 10 or Windows 11.
+- A free **XInput** controller slot. Existing physical controllers can stay connected; KeyGrip uses the next free slot.
+- The **ViGEmBus** kernel driver, installed once. It lets KeyGrip create the virtual Xbox 360 controller.
+  - Download the official installer from [ViGEmBus releases](https://github.com/ViGEm/ViGEmBus/releases).
+  - Run the installer, restart Windows if it asks, then start KeyGrip.
+  - If the driver is missing, KeyGrip shows a banner with a button that opens that same official page.
+
+The portable build is self-contained: it does not require a separate .NET install.
+
+> **Compatibility note:** KeyGrip presents a standard Xbox 360 controller (XInput), which is what most PC games expect. Games that only support DirectInput, or that require a specific listed controller, may not accept it. Some competitive online games restrict virtual controllers or input remapping — check the game's rules before using KeyGrip online.
+
+## Quick start
+
+1. Extract the release zip and run **KeyGrip.exe**. There is no installer for KeyGrip itself.
+2. Click **Start mapping**, or press **F8** anywhere.
+3. Wait for the status pill to say **Mapping live**. The virtual Xbox 360 pad is now connected.
+4. Click into your game and play.
+5. Press **F8** to pause at any time. Every key, including previously mapped keys, passes straight through again and the virtual pad is disconnected.
+
+You can also start KeyGrip, leave it paused while you edit bindings, and only press **F8** when you are ready to play.
+
+If a game runs as administrator, run KeyGrip as administrator as well. Windows prevents a normal-integrity keyboard hook from seeing input aimed at an elevated game.
+
+## Default bindings
+
+| Controller control | Key | Controller control | Key |
+|---|---|---|---|
+| A button | `Space` | B button | `Z` |
+| X button | `E` | Y button | `R` |
+| Left bumper | `Q` | Right bumper | `T` |
+| Left trigger | `1` | Right trigger | `2` |
+| Back | `Tab` | Start | `Enter` |
+| Left stick click | `C` | Right stick click | `V` |
+| D-pad up | `↑` | D-pad down | `↓` |
+| D-pad left | `←` | D-pad right | `→` |
+| Left stick up | `W` | Left stick down | `S` |
+| Left stick left | `A` | Left stick right | `D` |
+| Right stick up | `I` | Right stick down | `K` |
+| Right stick left | `J` | Right stick right | `L` |
+
+### Changing a binding
+
+1. Choose the **Buttons**, **D-pad**, or **Sticks** tab.
+2. Click the keycap next to the control you want to change.
+3. Press the new key.
+
+- **Esc** or **F8** cancels capture.
+- **F8** is reserved for start / pause and cannot be assigned.
+- If the new key is already assigned to another control, the two controls **swap** keys. There are never duplicate bindings in a profile.
+- Mapping pauses while KeyGrip is waiting for a key, and resumes automatically afterward.
+- While mapping is live, a key press goes to its controller control instead of the app or game underneath. Pause with **F8** whenever you need to type normally.
+
+Keys are matched by **physical keyboard position**, not by the character produced by the active layout. Your bindings therefore keep working if you switch between QWERTY and another layout. The key name shown is the one captured from your keyboard layout.
+
+## Profiles and stick feel
+
+The left rail holds profiles and the stick ramp control.
+
+| Action | What it does |
+|---|---|
+| **+ New** | Creates a profile from the current bindings and selects it. |
+| **Duplicate** | Makes a separate, editable copy of the selected profile. |
+| **Reset** | Restores the default bindings in the selected profile after confirmation. |
+| **Delete** | Removes the selected profile after confirmation. The last profile cannot be deleted. |
+| **Stick response** | Time for a stick to ramp from center to full tilt. `0 ms` is instant; `55 ms` is the default. |
+
+Profiles are saved locally at `%APPDATA%\KeyGrip\profiles.json`. If that file cannot be read, KeyGrip backs it up next to the original as `profiles.json.corrupt-YYYYMMDD-HHMMSS.json`, loads safe defaults, and tells you where the backup is. A profile file made by a newer KeyGrip version is treated the same way and is not overwritten.
+
+## Using the tray
+
+- Minimizing the window hides it from the taskbar. KeyGrip keeps running and **F8** still works.
+- Double-click the KeyGrip icon in the notification area, or choose **Open KeyGrip**, to bring the window back.
+- Right-click the icon for **Start mapping / Pause mapping** and **Exit KeyGrip**.
+- Closing the main window exits KeyGrip, removes the virtual controller, and releases the keyboard hook.
+
+## Troubleshooting
+
+| Symptom | What to do |
+|---|---|
+| **“Virtual controller unavailable”** banner | Install the official ViGEmBus driver from the button in the banner (or the link above), then press **F8** or **Start mapping** again. |
+| Keys still type into the game / nothing moves | Check that the status pill says **Mapping live**, not Paused. Click the game window after enabling. Confirm the game is set to use an Xbox controller. |
+| Game runs as administrator and sees no input | Run KeyGrip as administrator too, because Windows blocks lower-integrity input hooks from seeing keystrokes aimed at elevated windows. |
+| Virtual pad does not appear | All four XInput slots may be occupied. Disconnect an unused physical controller and try again. |
+| A mapped key is typing instead of moving | Press **F8** to pause, edit the binding, then press **F8** to resume. Mapping only captures keys while live. |
+| **“Keyboard capture unavailable”** banner | Another security product may be blocking global keyboard hooks. Close conflicting keyboard-macro or anti-cheat tools and restart KeyGrip. |
+| Profiles could not be read | KeyGrip tells you where it saved the backup. Close KeyGrip, restore that backup over `profiles.json`, and reopen. |
+
+## Build from source
+
+Requirements for building: Windows 10/11 x64 and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+
+```powershell
+dotnet build .\src\KeyGrip.App\KeyGrip.App.csproj -c Release
+dotnet run --project .\src\KeyGrip.App\KeyGrip.App.csproj -c Release
+```
+
+To rebuild the self-contained release and run all tests:
+
+```powershell
+.\scripts\build.ps1
+```
+
+The app is WPF on .NET 8 with a small core library. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the architecture, test commands, and test-only switches.
+
+## Credits and license
+
+KeyGrip's own source code is free software licensed under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only). You may redistribute it and/or modify it under those terms; there is no warranty. Its controller output uses [Nefarius.ViGEm.Client](https://github.com/ViGEm/ViGEm.NET) and requires the [ViGEmBus](https://github.com/ViGEm/ViGEmBus) driver; those third-party components remain under their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). KeyGrip is an independent project and is not affiliated with Microsoft or Nefarius Software Solutions.
