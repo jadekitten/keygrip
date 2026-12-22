@@ -350,7 +350,7 @@ internal static class HelpContent
             "About KeyGrip",
             "Version, licensing, and the small print.",
             [
-                P("**KeyGrip 1.2.1** is a native Windows desktop app that maps keyboard input to a virtual Xbox 360 controller. It is built with .NET 8 and WPF and talks to the ViGEmBus driver through Nefarius.ViGEm.Client."),
+                P("**KeyGrip 1.2.2** is a native Windows desktop app that maps keyboard input to a virtual Xbox 360 controller. It is built with .NET 8 and WPF and talks to the ViGEmBus driver through Nefarius.ViGEm.Client."),
                 H("License"),
                 P("KeyGrip's own source code is free software under the **GNU General Public License, version 3 (GPL-3.0-only)**. You may use, study, share, and modify it under those terms; it comes with no warranty. The full license text is in the `LICENSE` file in the project and release zip."),
                 H("Third-party components"),

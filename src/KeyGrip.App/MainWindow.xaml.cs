@@ -1002,7 +1002,11 @@ public partial class MainWindow : Window
         Focus();
     }
 
-    private void DisposeTrayIcon()
+    /// <summary>
+    /// Takes the icon out of the tray. Windows leaves an icon behind (until the mouse passes over it) if the app that
+    /// made it ends without doing this, so the app also calls this when Windows signs out or shuts down, and on a crash.
+    /// </summary>
+    internal void DisposeTrayIcon()
     {
         if (_trayIcon is not null)
         {

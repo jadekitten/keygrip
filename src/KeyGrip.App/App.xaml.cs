@@ -15,6 +15,22 @@ public partial class App : Application
     public App()
     {
         DispatcherUnhandledException += OnDispatcherUnhandledException;
+
+        // Whatever way KeyGrip goes away, take its icon out of the tray, so none is left behind.
+        SessionEnding += (_, _) => RemoveTray();
+        AppDomain.CurrentDomain.UnhandledException += (_, _) =>
+        {
+            try { Dispatcher.Invoke(RemoveTray); } catch { }
+        };
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+        {
+            try { if (!Dispatcher.HasShutdownStarted) Dispatcher.Invoke(RemoveTray); } catch { }
+        };
+    }
+
+    private void RemoveTray()
+    {
+        try { (MainWindow as MainWindow)?.DisposeTrayIcon(); } catch { }
     }
 
     protected override void OnStartup(StartupEventArgs e)
@@ -129,6 +145,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        RemoveTray();
         _testInputBridge?.Dispose();
         _testInputBridge = null;
         base.OnExit(e);
@@ -170,6 +187,7 @@ public partial class App : Application
             MessageBoxButton.OK,
             MessageBoxImage.Error);
         e.Handled = true;
+        ((App)Current).RemoveTray();
         Current.Shutdown(1);
     }
 }

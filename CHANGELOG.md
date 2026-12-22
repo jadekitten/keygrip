@@ -2,6 +2,16 @@
 
 All notable changes to KeyGrip are recorded here. Releases use [semantic versioning](https://semver.org/).
 
+## [1.2.2] — 2026-12-21
+
+### Fixed
+
+- **No more stray tray icons.** Windows only takes an icon out of the tray if the app removes it itself, so KeyGrip could leave a ghost icon by the clock (until the mouse passed over it). KeyGrip now also removes its icon when Windows signs out or shuts down, and if it hits an unexpected problem.
+
+### Changed
+
+- Version bumped to **1.2.2**.
+
 ## [1.2.1] — 2026-12-20
 
 ### Added
