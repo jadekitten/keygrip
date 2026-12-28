@@ -6,13 +6,13 @@
         Width="1180" Height="730"
         MinWidth="1060" MinHeight="660"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BgBrush}"
+        Background="{DynamicResource BgBrush}"
         Icon="Assets/AppIcon.ico"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display"
         PreviewKeyDown="MainWindow_PreviewKeyDown">
-    <Grid x:Name="RootGrid" ClipToBounds="True" Background="{StaticResource BgBrush}">
+    <Grid x:Name="RootGrid" ClipToBounds="True" Background="{DynamicResource BgBrush}">
         <!-- Quiet ambient glow in the top-left keeps the large dark canvas from feeling flat. -->
         <Canvas IsHitTestVisible="False" ClipToBounds="True">
             <Ellipse Canvas.Left="-190" Canvas.Top="-260" Width="680" Height="620" Opacity="0.7">
@@ -54,32 +54,32 @@
                            RenderOptions.BitmapScalingMode="HighQuality" />
                     <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="KeyGrip" FontFamily="Bahnschrift" FontSize="27"
-                                   FontWeight="Bold" Foreground="{StaticResource TextBrush}" />
+                                   FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                         <TextBlock Text="KEYBOARD → CONTROLLER" FontSize="9.5" FontWeight="SemiBold"
-                                   Foreground="{StaticResource MutedBrush}" Margin="1,-2,0,0" />
+                                   Foreground="{DynamicResource MutedBrush}" Margin="1,-2,0,0" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,2,0,0" Background="Transparent"
                                 ToolTip="KeyGrip is an Able-Ware product: accessible software. Website: able-ware.com. See Help → About and license.">
-                        <Border Width="1" Height="26" Background="{StaticResource BorderBrush}" Margin="0,0,14,0" />
+                        <Border Width="1" Height="26" Background="{DynamicResource BorderBrush}" Margin="0,0,14,0" />
                         <Image Source="Assets/able-ware-mark-64.png" Width="18" Height="18"
                                RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Able-Ware logo" />
-                        <TextBlock Text="Able-Ware" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"
+                        <TextBlock Text="Able-Ware" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}"
                                    Margin="7,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border x:Name="StatusPill" Background="{StaticResource PanelBrush}"
-                            BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                    <Border x:Name="StatusPill" Background="{DynamicResource PanelBrush}"
+                            BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1"
                             CornerRadius="18" Padding="13,8" Margin="0,0,10,0"
                             VerticalAlignment="Center"
                             ToolTipService.InitialShowDelay="280" ToolTipService.ShowDuration="30000"
                             ToolTip="Paused means every key passes through. Press your pause key or Start mapping to go live.">
                         <StackPanel Orientation="Horizontal">
-                            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource DimBrush}"
+                            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{DynamicResource DimBrush}"
                                      VerticalAlignment="Center" Margin="0,0,8,0" />
                             <TextBlock x:Name="StatusText" Text="Paused" FontSize="12.5" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextBrush}" />
+                                       Foreground="{DynamicResource TextBrush}" />
                         </StackPanel>
                     </Border>
                     <Button x:Name="HelpButton" Style="{StaticResource GhostButtonStyle}"
@@ -88,10 +88,10 @@
                             ToolTip="Open the Help Center (F1 while KeyGrip is focused). Help pauses captured input and lets every key through until you close it.">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="?" FontFamily="Bahnschrift" FontWeight="Bold" FontSize="13"
-                                       Foreground="{StaticResource AccentBrush}" Margin="0,0,6,0"
+                                       Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0"
                                        VerticalAlignment="Center" />
                             <TextBlock Text="Help" FontSize="12.5" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                                       Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button x:Name="ToggleMappingButton" Style="{StaticResource PrimaryButtonStyle}"
@@ -99,9 +99,9 @@
                             ToolTip="Start or pause mapping (uses your chosen pause key)">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock x:Name="ToggleIcon" Text="&#xE768;" FontFamily="Segoe MDL2 Assets"
-                                       FontSize="12" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                       FontSize="12" Foreground="{DynamicResource AccentInkBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
                             <TextBlock x:Name="ToggleMappingText" Text="Start mapping" FontSize="13.5"
-                                       FontWeight="Bold" Foreground="{StaticResource AccentInkBrush}"
+                                       FontWeight="Bold" Foreground="{DynamicResource AccentInkBrush}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
@@ -119,11 +119,11 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="17"
-                               Foreground="{StaticResource WarmBrush}" VerticalAlignment="Top"
+                               Foreground="{DynamicResource WarmBrush}" VerticalAlignment="Top"
                                Margin="0,2,11,0" />
                     <StackPanel Grid.Column="1" Margin="0,0,14,0">
                         <TextBlock x:Name="ErrorTitle" Text="Virtual controller unavailable"
-                                   FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                                   FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
                         <TextBlock x:Name="ErrorText" Text="" FontSize="11.5"
                                    Foreground="#D4B5AF" TextWrapping="Wrap" Margin="0,2,0,0" />
                     </StackPanel>
@@ -159,27 +159,27 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="{StaticResource PanelBrush}"
-                            BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                    <Border Grid.Row="0" Background="{DynamicResource PanelBrush}"
+                            BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1"
                             CornerRadius="16" Padding="14,13,14,12">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="PROFILES" FontSize="10.5" FontWeight="Bold"
-                                           Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                                           Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <Button x:Name="ProfilesHelpButton" Content="?" Tag="profiles"
                                             Style="{StaticResource HelpIconButtonStyle}" Margin="0,0,4,0"
                                             Click="HelpLink_Click"
                                             ToolTip="Open help: Profiles &amp; automatic saving" />
-                                    <Border Background="{StaticResource CardBrush}" CornerRadius="8" Padding="7,2"
+                                    <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Padding="7,2"
                                             VerticalAlignment="Center">
                                         <TextBlock x:Name="ProfilesCountText" Text="1" FontFamily="Bahnschrift"
-                                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
+                                                   FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
                                     </Border>
                                 </StackPanel>
                             </Grid>
                             <TextBlock Text="Each profile remembers its own keyboard bindings."
-                                       FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                       FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                        TextWrapping="Wrap" Margin="0,3,0,0" />
 
                             <ScrollViewer x:Name="ProfilesScroll" MaxHeight="132" Margin="0,10,0,7"
@@ -211,17 +211,17 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Row="1" Background="{StaticResource PanelBrush}"
-                            BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                    <Border Grid.Row="1" Background="{DynamicResource PanelBrush}"
+                            BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1"
                             CornerRadius="16" Padding="14,12" Margin="0,12,0,0">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="STICK RESPONSE" FontSize="10.5" FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                           Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <TextBlock x:Name="StickValueText" Text="55 ms" VerticalAlignment="Center"
                                                FontFamily="Bahnschrift" FontSize="13" FontWeight="SemiBold"
-                                               Foreground="{StaticResource AccentBrush}" />
+                                               Foreground="{DynamicResource AccentBrush}" />
                                     <Button x:Name="StickHelpButton" Content="?" Tag="stick-response"
                                             Style="{StaticResource HelpIconButtonStyle}" Margin="5,0,0,0"
                                             Click="HelpLink_Click"
@@ -236,12 +236,12 @@
                                     ToolTip="Stick response: how quickly an analog stick reaches full tilt or returns to centre. 0 ms is instant; 200 ms is smooth. Default: 55 ms."
                                     AutomationProperties.Name="Stick response in milliseconds" />
                             <Grid>
-                                <TextBlock Text="Instant" FontSize="10" Foreground="{StaticResource DimBrush}" />
-                                <TextBlock Text="Smooth" FontSize="10" Foreground="{StaticResource DimBrush}"
+                                <TextBlock Text="Instant" FontSize="10" Foreground="{DynamicResource DimBrush}" />
+                                <TextBlock Text="Smooth" FontSize="10" Foreground="{DynamicResource DimBrush}"
                                            HorizontalAlignment="Right" />
                             </Grid>
                             <TextBlock Text="How quickly the analog sticks reach full tilt."
-                                       FontSize="10.8" Foreground="{StaticResource MutedBrush}"
+                                       FontSize="10.8" Foreground="{DynamicResource MutedBrush}"
                                        TextWrapping="Wrap" Margin="0,5,0,0" />
                         </StackPanel>
                     </Border>
@@ -263,7 +263,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="PAUSE KEY" FontSize="10.5" FontWeight="Bold"
-                                               Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                                               Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
                                     <Button x:Name="PauseKeyButton" Grid.Column="1" Content="F8"
                                             Style="{StaticResource KeycapButtonStyle}" Height="28"
                                             MinWidth="42" MinHeight="27" Padding="8,3" Margin="0,0,5,0"
@@ -278,7 +278,7 @@
                                 </Grid>
                                 <TextBlock x:Name="PauseKeyHint"
                                            Text="Press F8 anywhere to start or pause. Mapped keys are only swallowed while live."
-                                           Margin="0,7,0,0" FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                           Margin="0,7,0,0" FontSize="10.5" Foreground="{DynamicResource MutedBrush}"
                                            TextWrapping="Wrap" LineHeight="14.2" />
                             </StackPanel>
                         </Border>
@@ -293,20 +293,20 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Ellipse x:Name="DriverDot" Grid.Column="0" Width="6" Height="6"
-                                     Fill="{StaticResource GreenBrush}" Margin="0,0,7,0"
+                                     Fill="{DynamicResource GreenBrush}" Margin="0,0,7,0"
                                      VerticalAlignment="Center" />
                             <TextBlock x:Name="DriverStatusText" Grid.Column="1" Text="ViGEmBus ready"
-                                       FontSize="10.5" Foreground="{StaticResource DimBrush}"
+                                       FontSize="10.5" Foreground="{DynamicResource DimBrush}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Grid.Column="2" Text="v1.2" FontSize="10" Foreground="{StaticResource DimBrush}"
+                            <TextBlock Grid.Column="2" Text="v1.2" FontSize="10" Foreground="{DynamicResource DimBrush}"
                                        Margin="8,0,0,0" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
                 </Grid>
 
                 <!-- Centre: live pad preview. -->
-                <Border Grid.Column="2" Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1" CornerRadius="20">
+                <Border Grid.Column="2" Background="{DynamicResource PanelBrush}"
+                        BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" CornerRadius="20">
                     <Grid Margin="18,15,18,15">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -317,7 +317,7 @@
                         <Grid>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="LIVE PREVIEW" FontSize="10.5" FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                           Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
                                 <Button x:Name="PreviewHelpButton" Content="?" Tag="live-preview"
                                         Style="{StaticResource HelpIconButtonStyle}" Margin="6,0,0,0"
                                         Click="HelpLink_Click"
@@ -325,7 +325,7 @@
                             </StackPanel>
                             <TextBlock x:Name="PreviewStateText" Text="Preview · not live"
                                        HorizontalAlignment="Right" FontSize="11.2" FontWeight="SemiBold"
-                                       Foreground="{StaticResource DimBrush}" VerticalAlignment="Center" />
+                                       Foreground="{DynamicResource DimBrush}" VerticalAlignment="Center" />
                         </Grid>
 
                         <Viewbox Grid.Row="1" Stretch="Uniform" HorizontalAlignment="Stretch"
@@ -335,7 +335,7 @@
                             <controls:ControllerView x:Name="ControllerPreview" />
                         </Viewbox>
 
-                        <Border Grid.Row="2" Background="{StaticResource CardBrush}" CornerRadius="11"
+                        <Border Grid.Row="2" Background="{DynamicResource CardBrush}" CornerRadius="11"
                                 Padding="12,9"
                                 ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="30000"
                                 ToolTip="State summary. Mapping live sends mapped keys to the pad and swallows them; unmapped keys always pass through. While paused, every key passes through.">
@@ -344,11 +344,11 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Ellipse x:Name="CaptionDot" Width="6" Height="6" Fill="{StaticResource AccentBrush}"
+                                <Ellipse x:Name="CaptionDot" Width="6" Height="6" Fill="{DynamicResource AccentBrush}"
                                          Margin="0,0,9,0" VerticalAlignment="Center" />
                                 <TextBlock x:Name="PreviewCaption" Grid.Column="1"
                                            Text="Start mapping, then open your game. Unbound keys always pass through."
-                                           FontSize="11.2" Foreground="{StaticResource MutedBrush}"
+                                           FontSize="11.2" Foreground="{DynamicResource MutedBrush}"
                                            TextWrapping="Wrap" LineHeight="15.5" />
                             </Grid>
                         </Border>
@@ -356,8 +356,8 @@
                 </Border>
 
                 <!-- Right: binding editor. -->
-                <Border Grid.Column="4" Background="{StaticResource PanelBrush}"
-                        BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                <Border Grid.Column="4" Background="{DynamicResource PanelBrush}"
+                        BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1"
                         CornerRadius="20" Padding="16,15,16,14">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -376,7 +376,7 @@
                             <StackPanel>
                                 <TextBlock Text="Button bindings" FontSize="17.5" FontWeight="SemiBold" />
                                 <TextBlock Text="Click a keycap, then press the key you want to use."
-                                           FontSize="11.5" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
+                                           FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0" />
                             </StackPanel>
                             <Button x:Name="BindingsHelpButton" Grid.Column="1" Content="?" Tag="bindings"
                                     Style="{StaticResource HelpIconButtonStyle}" VerticalAlignment="Top"
@@ -415,10 +415,10 @@
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock x:Name="CaptureTitle" Text="Press a key…"
                                                FontSize="12.3" FontWeight="SemiBold"
-                                               Foreground="{StaticResource WarmBrush}" />
+                                               Foreground="{DynamicResource WarmBrush}" />
                                     <TextBlock x:Name="CaptureHintText"
                                                Text="Esc or Cancel keeps the current binding · mapping pauses while you choose"
-                                               FontSize="10.3" Foreground="{StaticResource MutedBrush}"
+                                               FontSize="10.3" Foreground="{DynamicResource MutedBrush}"
                                                Margin="0,2,0,0" />
                                 </StackPanel>
                                 <Button x:Name="CaptureCancelButton" Grid.Column="1" Content="Cancel"
@@ -436,8 +436,8 @@
                             <UniformGrid x:Name="BindingsGrid" Columns="2" VerticalAlignment="Top" />
                         </ScrollViewer>
 
-                        <Border Grid.Row="4" Background="{StaticResource CardBrush}"
-                                BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                        <Border Grid.Row="4" Background="{DynamicResource CardBrush}"
+                                BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1"
                                 CornerRadius="11" Padding="11,9" Margin="0,10,0,0"
                                 ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="30000"
                                 ToolTip="Bindings stay unique inside a profile. If the new key already belongs to another control, the two bindings swap. Click the ? beside Button bindings for details.">
@@ -447,17 +447,17 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border Width="19" Height="19" CornerRadius="9.5"
-                                        Background="{StaticResource CardRaisedBrush}"
-                                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                        Background="{DynamicResource CardRaisedBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                                         VerticalAlignment="Top" Margin="0,1,9,0">
                                     <TextBlock Text="i" FontFamily="Georgia" FontStyle="Italic" FontWeight="Bold"
-                                               FontSize="11" Foreground="{StaticResource AccentBrush}"
+                                               FontSize="11" Foreground="{DynamicResource AccentBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Margin="0,-2,0,0" />
                                 </Border>
                                 <TextBlock Grid.Column="1"
                                            Text="Keys stay exclusive. Choosing a key that is already assigned swaps the two bindings."
-                                           FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                           FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                            TextWrapping="Wrap" LineHeight="15" />
                             </Grid>
                         </Border>
@@ -469,10 +469,10 @@
         <!-- Toast notification for binding / profile confirmations. -->
         <Border x:Name="Toast" Panel.ZIndex="20" Visibility="Collapsed" Opacity="0"
                 HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="30,0,30,28"
-                Background="{StaticResource AccentBrush}" CornerRadius="11" Padding="16,10"
+                Background="{DynamicResource AccentBrush}" CornerRadius="11" Padding="16,10"
                 IsHitTestVisible="False">
             <TextBlock x:Name="ToastText" Text="" FontSize="12.5" FontWeight="SemiBold"
-                       Foreground="{StaticResource AccentInkBrush}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource AccentInkBrush}" TextWrapping="Wrap"
                        TextAlignment="Center" MaxWidth="760" />
         </Border>
     </Grid>

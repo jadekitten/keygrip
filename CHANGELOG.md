@@ -2,6 +2,16 @@
 
 All notable changes to KeyGrip are recorded here. Releases use [semantic versioning](https://semver.org/).
 
+## [1.2.3] — 2026-12-28
+
+### Fixed
+
+- **Easier-to-read buttons.** The chosen tab above the button bindings, the chosen topic in Help and the "Press…" prompt were pale text on a bright background. They now use dark text, and so does the triangle on **Start mapping**.
+
+### Changed
+
+- Version bumped to **1.2.3**.
+
 ## [1.2.2] — 2026-12-21
 
 ### Fixed

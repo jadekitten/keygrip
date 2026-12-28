@@ -555,7 +555,7 @@ public partial class MainWindow : Window
     {
         bool selected = _category == category;
         button.Background = Res(selected ? "AccentBrush" : "CardBrush");
-        button.Foreground = Res(selected ? "AccentInkBrush" : "MutedBrush");
+        button.Foreground = Res(selected ? "AccentInkBrush" : "TextBrush");
         button.BorderBrush = Res(selected ? "AccentBrush" : "BorderSoftBrush");
     }
 
